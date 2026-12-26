@@ -1,0 +1,168 @@
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { PrecioPipe } from '../../compartido/precio.pipe';
+import { Carrito } from '../../nucleo/carrito';
+import { NuevoPedido, RenglonPedido } from '../../nucleo/modelos';
+import { NegocioActual } from '../../nucleo/negocio-actual';
+import { Registro } from '../../nucleo/registro';
+import { Repositorio } from '../../nucleo/repositorio';
+import {
+  enlaceWhatsapp, formatearDia, formatearPrecio, hoy, soloDigitos, textoRenglon, totalDe,
+} from '../../nucleo/utilidades';
+
+/**
+ * Formulario del pedido.
+ *
+ * ORDEN IMPORTANTE: PRIMERO guarda en Supabase y DESPUÉS abre WhatsApp con el
+ * mensaje armado. Así el dueño lo ve en su panel aunque la persona no llegue
+ * a mandar el mensaje.
+ */
+@Component({
+  selector: 'app-pagina-pedir',
+  imports: [FormsModule, RouterLink, PrecioPipe],
+  templateUrl: './pagina-pedir.html',
+  styleUrl: './pagina-pedir.scss',
+})
+export class PaginaPedir {
+  protected readonly actual = inject(NegocioActual);
+  protected readonly carrito = inject(Carrito);
+  private readonly repo = inject(Repositorio);
+  private readonly registro = inject(Registro);
+
+  // Campos del formulario.
+  protected readonly nombre = signal('');
+  protected readonly telefono = signal('');
+  protected readonly fecha = signal('');
+  protected readonly hora = signal('');
+  protected readonly modalidad = signal<'retiro' | 'envio'>('retiro');
+  protected readonly direccion = signal('');
+  protected readonly notas = signal('');
+  protected readonly enviando = signal(false);
+  protected readonly error = signal('');
+  /** true después del primer intento: recién ahí se marcan los campos que faltan. */
+  protected readonly intento = signal(false);
+  /** Cuando se guardó: link de WhatsApp para abrirlo a mano si el navegador lo bloqueó. */
+  protected readonly enviado = signal<{ whatsapp: string } | null>(null);
+
+  protected readonly hoy = hoy();
+  private fechaPuesta = false;
+
+  /** Los potes armados, con lo que haya cambiado desde que se eligieron. */
+  protected readonly potes = computed(() => {
+    const items = this.actual.items();
+    return this.carrito.potes().map((pote) => ({
+      pote,
+      tamano: items.find((i) => i.id === pote.tamanoId) ?? null,
+      gustos: pote.gustos.map((g) => g.nombre).join(', '),
+      problema: this.carrito.problema(pote, items),
+    }));
+  });
+
+  /** Renglones del pedido: lo que hay en el carrito. */
+  protected readonly renglones = computed<RenglonPedido[]>(() => {
+    const cantidades = this.carrito.cantidades();
+    const potes = this.potes().map(({ pote, tamano }): RenglonPedido => ({
+      item_id: pote.tamanoId, nombre: pote.tamano, cantidad: pote.cantidad,
+      precio: tamano?.precio ?? null, unidad: tamano?.unidad ?? '', gustos: pote.gustos.map((g) => g.nombre),
+    }));
+    const productos = this.actual.productos()
+      .filter((i) => cantidades[i.id] > 0)
+      .map((i): RenglonPedido => ({ item_id: i.id, nombre: i.nombre, cantidad: cantidades[i.id], precio: i.precio, unidad: i.unidad }));
+    return [...potes, ...productos];
+  });
+
+  protected readonly total = computed(() => (this.actual.negocio()?.mostrar_precios ? totalDe(this.renglones()) : null));
+
+  /** Lo que falta completar, en palabras simples. */
+  protected readonly faltantes = computed(() => {
+    const c = this.actual.config();
+    const t = this.actual.textos();
+    const faltan: string[] = [];
+    if (!c) return faltan;
+    if (!this.renglones().length) faltan.push(this.actual.gustos().length ? 'Armá un helado o elegí un postre.' : `Elegí al menos un ${t.item_singular}.`);
+    for (const p of this.potes()) if (p.problema) faltan.push(p.problema);
+    if (c.pide_fecha && !this.fecha()) faltan.push('Elegí el día.');
+    if (c.pide_entrega && this.modalidad() === 'envio' && this.direccion().trim().length < 4) faltan.push('Escribí la dirección para el envío.');
+    if (this.nombre().trim().length < 2) faltan.push('Escribí tu nombre.');
+    if (soloDigitos(this.telefono()).length < 6) faltan.push('Escribí tu teléfono con el código de área.');
+    return faltan;
+  });
+
+  constructor() {
+    // El helado se sirve en el momento: el día ya viene puesto en hoy.
+    effect(() => {
+      const config = this.actual.config();
+      if (this.fechaPuesta || !config) return;
+      this.fechaPuesta = true;
+      if (config.pide_fecha && config.fecha_por_defecto === 'hoy') this.fecha.set(this.hoy);
+    });
+  }
+
+  /** Guarda y después abre WhatsApp. */
+  async enviar(): Promise<void> {
+    this.intento.set(true);
+    this.error.set('');
+    const completo = this.actual.completo();
+    if (!completo || this.faltantes().length || this.enviando()) return;
+
+    this.enviando.set(true);
+    // Pudo terminarse un gusto mientras completaba sus datos: se fija justo antes de guardar.
+    if (this.carrito.potes().length) await this.actual.refrescarItems();
+    if (this.faltantes().length) {
+      this.enviando.set(false);
+      return;
+    }
+
+    const { negocio, modulo } = completo;
+    const c = modulo.config;
+    const pedido: NuevoPedido = {
+      negocio_id: negocio.id,
+      tipo: modulo.tipo_solicitud,
+      nombre: this.nombre().trim(),
+      telefono: this.telefono().trim(),
+      fecha: c.pide_fecha && this.fecha() ? this.fecha() : null,
+      hora: c.pide_hora ? this.hora() : '',
+      modalidad: c.pide_entrega ? this.modalidad() : '',
+      direccion: c.pide_entrega && this.modalidad() === 'envio' ? this.direccion().trim() : '',
+      items: this.renglones(),
+      notas: this.notas().trim(),
+      total_estimado: this.total(),
+    };
+
+    try {
+      // 1) PRIMERO se guarda en la base.
+      await this.repo.crearPedido(pedido);
+    } catch (e) {
+      this.registro.anotar('pedido_fallido', e instanceof Error ? e.message : '');
+      this.error.set(e instanceof Error ? e.message : 'No se pudo enviar. Probá de nuevo.');
+      this.enviando.set(false);
+      return;
+    }
+
+    // 2) DESPUÉS se abre WhatsApp con el mensaje ya escrito.
+    const whatsapp = negocio.whatsapp ? enlaceWhatsapp(negocio.whatsapp, this.armarMensaje(pedido)) : '';
+    if (whatsapp) window.open(whatsapp, '_blank', 'noopener');
+
+    this.carrito.vaciar();
+    this.enviado.set({ whatsapp });
+    this.enviando.set(false);
+    window.scrollTo({ top: 0 });
+  }
+
+  /** Mensaje de WhatsApp en texto plano, fácil de leer para el dueño. */
+  private armarMensaje(p: NuevoPedido): string {
+    const t = this.actual.textos();
+    const moneda = this.actual.negocio()?.moneda ?? '$';
+    const lineas: string[] = [t.saludo_whatsapp];
+    for (const r of p.items) lineas.push(`• ${textoRenglon(r)}`);
+    if (p.total_estimado !== null && p.items.length) lineas.push(`Total estimado: ${formatearPrecio(p.total_estimado, moneda)}`);
+    if (p.fecha) lineas.push(`Día: ${formatearDia(p.fecha)}`);
+    if (p.hora) lineas.push(`Horario: ${p.hora}`);
+    if (p.modalidad === 'retiro') lineas.push('Entrega: retiro en el local');
+    if (p.modalidad === 'envio') lineas.push(`Entrega: envío a ${p.direccion}`);
+    if (p.notas) lineas.push(`Mensaje: ${p.notas}`);
+    lineas.push(`Nombre: ${p.nombre}`, `Teléfono: ${p.telefono}`);
+    return lineas.join('\n');
+  }
+}

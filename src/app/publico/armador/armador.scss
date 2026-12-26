@@ -1,0 +1,182 @@
+:host {
+  display: block;
+}
+
+.armador {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.armador__titulo {
+  font-size: 1.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.armador__categoria {
+  font-size: 1.05rem;
+  margin: 1.1rem 0 0.5rem;
+}
+
+.chico {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.tamanos {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.6rem), 1fr));
+}
+
+.gustos {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+
+  @media (min-width: 700px) {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+}
+
+.tamano,
+.gusto {
+  min-width: 0;
+  border: 1.5px solid var(--borde);
+  border-radius: var(--radio-chico);
+  background: var(--superficie);
+  color: var(--texto);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &.elegido {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 1px var(--acento);
+  }
+
+  // Apagado pero legible: hay que poder leer el nombre y el motivo.
+  &:disabled {
+    cursor: default;
+    border-style: dashed;
+    background: transparent;
+
+    .tamano__nombre,
+    .gusto__nombre,
+    strong {
+      font-weight: 400;
+      color: var(--texto-suave);
+    }
+
+    img {
+      opacity: 0.45;
+    }
+  }
+}
+
+.tamano {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.8rem 0.4rem;
+  text-align: center;
+}
+
+.tamano__nombre,
+.gusto__nombre {
+  font-weight: 700;
+}
+
+.tamano__foto {
+  width: 100%;
+  max-width: 150px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.3rem;
+}
+
+.gusto {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.gusto__foto {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gusto__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.gusto__aviso {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.gusto__tilde {
+  flex: none;
+  color: var(--acento);
+  font-weight: 800;
+}
+
+// Lo que se va armando queda a la vista mientras se recorre la lista de gustos.
+.armado {
+  position: sticky;
+  // Arriba del botón de WhatsApp, que va fijo en la esquina.
+  bottom: max(5rem, 84px);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--acento);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+
+  .boton {
+    flex: none;
+  }
+}
+
+// Deja lugar para la barra "Tu pedido", que va fija abajo.
+.armado--arriba {
+  bottom: 6.4rem;
+}
+
+.armado__texto {
+  min-width: 0;
+  display: grid;
+}
+
+.agregado[hidden] {
+  display: none;
+}
+
+// Con la letra grande la barra ocupa hasta tres renglones.
+:host-context(.letra-grande) .armado--arriba {
+  bottom: 8rem;
+}
+
+// En pantallas anchas la barra es de un solo renglón.
+@media (min-width: 700px) {
+  .armado--arriba,
+  :host-context(.letra-grande) .armado--arriba {
+    bottom: 5.4rem;
+  }
+}

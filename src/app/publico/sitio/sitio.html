@@ -1,0 +1,101 @@
+@let n = actual.negocio();
+@let tema = temaVisible();
+
+@if (actual.estado() === 'cargando') {
+  <div class="cargando">Cargando…</div>
+} @else if (actual.estado() === 'no-existe') {
+  <main class="aviso-central contenedor">
+    <h1>No encontramos esta página</h1>
+    <p class="suave">Puede que la dirección esté mal escrita o que el negocio ya no esté publicado.</p>
+    <a class="boton boton--primario" routerLink="/">Ir al inicio</a>
+  </main>
+} @else if (actual.estado() === 'error') {
+  <main class="aviso-central contenedor">
+    <h1>No pudimos cargar la página</h1>
+    <p class="suave">{{ actual.mensajeError() }}</p>
+    <a class="boton boton--primario" [href]="actual.enlace()">Probar de nuevo</a>
+  </main>
+} @else if (n && tema) {
+  <!-- Las variables de color del tema se aplican acá: todo lo de adentro las hereda. -->
+  <div class="sitio" [class.sitio--oscuro]="tema.oscuro" [style]="tema.variables" [attr.data-fondo]="tema.oscuro ? 'oscuro' : 'claro'">
+    @if (tema.imagen) {
+      <div class="sitio__imagen" [style]="tema.imagen" aria-hidden="true"></div>
+      <div class="sitio__velo" [style]="tema.velo" aria-hidden="true"></div>
+    }
+
+    @if (aviso()) {
+      <p class="sitio__demo">{{ aviso() }}</p>
+    }
+
+    <header class="encabezado">
+      <div class="contenedor encabezado__fila">
+        <a class="encabezado__marca" [routerLink]="actual.enlace()">
+          <app-logo-negocio [nombre]="n.nombre" [logoUrl]="n.logo_url" [usarIniciales]="n.usar_iniciales" [tamano]="42" />
+          <span class="encabezado__nombre">{{ n.nombre }}</span>
+        </a>
+        <app-boton-lectura />
+      </div>
+      <nav class="menu contenedor" aria-label="Secciones del sitio">
+        <a class="menu__enlace" [routerLink]="actual.enlace()" routerLinkActive="menu__enlace--activo"
+           [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+        <a class="menu__enlace" [routerLink]="actual.enlace('catalogo')" routerLinkActive="menu__enlace--activo">
+          {{ actual.textos().menu_items }}
+        </a>
+        <a class="menu__enlace" [routerLink]="actual.enlace('pedir')" routerLinkActive="menu__enlace--activo">
+          {{ actual.textos().menu_formulario }}
+        </a>
+        <a class="menu__enlace" [routerLink]="actual.enlace('contacto')" routerLinkActive="menu__enlace--activo">Contacto</a>
+      </nav>
+    </header>
+
+    <main class="sitio__contenido">
+      <router-outlet />
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor pie__fila">
+        <div>
+          <strong>{{ n.nombre }}</strong>
+          @if (n.direccion || n.localidad) {
+            <p class="suave">{{ n.direccion }}@if (n.direccion && n.localidad) {, }{{ n.localidad }}</p>
+          }
+          @if (actual.textos().texto_pie) {
+            <p class="suave">{{ actual.textos().texto_pie }}</p>
+          }
+        </div>
+        <div class="pie__enlaces">
+          @if (enlaceInstagram()) {
+            <a [href]="enlaceInstagram()" target="_blank" rel="noopener">Instagram</a>
+          }
+          <a [routerLink]="actual.enlace('contacto')">Horarios y contacto</a>
+          <a [routerLink]="actual.enlace('admin')">Ingreso del dueño</a>
+        </div>
+      </div>
+      <p class="pie__firma contenedor">Contamos las visitas y su zona aproximada, sin identificarte.</p>
+      @if (firma.texto) {
+        <p class="pie__firma contenedor">
+          @if (firma.url) {
+            <a [href]="firma.url" target="_blank" rel="noopener">{{ firma.texto }}</a>
+          } @else {
+            {{ firma.texto }}
+          }
+        </p>
+      }
+    </footer>
+
+    <!-- Barra del pedido en curso -->
+    @if (carrito.unidades() > 0 && pagina() !== '/pedir') {
+      <a class="barra-pedido" [routerLink]="actual.enlace('pedir')">
+        <span>Tu {{ actual.textos().solicitud_singular }}: {{ carrito.unidades() }}
+          {{ carrito.unidades() === 1 ? actual.textos().item_singular : actual.textos().item_plural }}</span>
+        <strong>Continuar →</strong>
+      </a>
+    } @else if (enlaceWhatsapp() && pagina() !== '/pedir') {
+      <a class="flotante-whatsapp" [href]="enlaceWhatsapp()" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+        <svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor" aria-hidden="true">
+          <path d="M16 3C8.8 3 3 8.7 3 15.800c0 2.500.7 4.900 2 7L3 29l6.400-2c2 1.100 4.300 1.700 6.600 1.700 7.200 0 13-5.700 13-12.800S23.200 3 16 3zm0 23.300c-2.100 0-4.100-.6-5.900-1.600l-.4-.3-3.800 1.200 1.200-3.700-.3-.4a10.300 10.300 0 01-1.600-5.600C5.200 10 10 5.300 16 5.300S26.800 10 26.800 15.800 22 26.300 16 26.300zm5.900-7.800c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7 0a8.700 8.700 0 01-4.300-3.800c-.3-.6.3-.5.9-1.700.1-.2 0-.4 0-.5l-1-2.400c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4a3.400 3.400 0 00-1 2.500c0 1.500 1 2.900 1.200 3.100s2.100 3.300 5.200 4.600c2 .8 2.700.9 3.700.7.600-.1 1.900-.8 2.100-1.500s.3-1.400.2-1.500-.2-.2-.5-.3z"/>
+        </svg>
+      </a>
+    }
+  </div>
+}

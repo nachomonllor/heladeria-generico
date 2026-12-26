@@ -1,0 +1,40 @@
+@let n = actual.negocio();
+@let t = actual.textos();
+
+@if (n) {
+  <div class="panel">
+    <header class="barra">
+      <div class="barra__titulo">
+        <span class="suave">Panel de</span>
+        <strong>{{ n.nombre }}</strong>
+      </div>
+      <a class="boton boton--chico boton--borde" [href]="actual.enlace()" target="_blank" rel="noopener">Ver mi página</a>
+      <a class="boton boton--chico boton--borde barra__ayuda" [routerLink]="actual.enlace('admin/ayuda')" aria-label="Ayuda">?</a>
+      <button type="button" class="boton boton--chico" (click)="salir()">Salir</button>
+    </header>
+
+    <nav class="menu" aria-label="Secciones del panel">
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin')" routerLinkActive="menu__enlace--activo"
+         [routerLinkActiveOptions]="{ exact: true }">{{ mayuscula(t.solicitud_plural) }}</a>
+      @for (s of secciones; track s.ruta) {
+        <a class="menu__enlace" [routerLink]="actual.enlace(s.ruta)" routerLinkActive="menu__enlace--activo">{{ s.titulo }}</a>
+      }
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/negocio')" routerLinkActive="menu__enlace--activo">Mi negocio</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/apariencia')" routerLinkActive="menu__enlace--activo">Apariencia</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/resumen')" routerLinkActive="menu__enlace--activo">Resumen</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/ajustes')" routerLinkActive="menu__enlace--activo">Ajustes</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/ayuda')" routerLinkActive="menu__enlace--activo">Ayuda</a>
+    </nav>
+
+    <main class="contenedor panel__contenido">
+      <router-outlet />
+    </main>
+
+    <!-- Cartelito de "Guardado" o de error -->
+    @if (avisos.actual(); as aviso) {
+      <button type="button" class="cartel" [class.cartel--error]="aviso.tipo === 'error'" role="status" (click)="avisos.cerrar()">
+        {{ aviso.texto }}
+      </button>
+    }
+  </div>
+}

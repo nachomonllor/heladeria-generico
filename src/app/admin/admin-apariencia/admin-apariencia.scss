@@ -1,0 +1,164 @@
+:host {
+  display: block;
+}
+
+.apariencia {
+  display: grid;
+  // minmax(0, 1fr): la columna nunca se estira más que la pantalla del celular.
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+
+  @media (min-width: 800px) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.apariencia__ajuste {
+  margin-top: 1.1rem;
+}
+
+.apariencia__nota {
+  margin: 0.6rem 0 0.9rem;
+  font-size: 0.9rem;
+}
+
+// En el celular la vista previa va ARRIBA, compacta y pegada debajo del menú:
+// se ve cómo queda mientras se prueban colores y nunca tapa los controles.
+// En pantallas grandes pasa a la columna derecha, completa.
+.apariencia__previa {
+  order: -1;
+  position: sticky;
+  top: 3.6rem;
+  z-index: 5;
+  padding: 0.7rem;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+
+  // Versión compacta para el celular.
+  .seccion__titulo,
+  .muestra__texto,
+  .muestra__tarjeta {
+    display: none;
+  }
+
+  .muestra__contenido {
+    padding: 0.7rem 0.8rem;
+    gap: 0.3rem;
+  }
+
+  .apariencia__nota {
+    margin: 0.35rem 0 0.5rem;
+    font-size: 0.84rem;
+  }
+
+  @media (min-width: 800px) {
+    order: 0;
+    top: 4.5rem;
+    padding: 1rem;
+
+    .seccion__titulo {
+      display: block;
+    }
+
+    .muestra__texto {
+      display: block;
+    }
+
+    .muestra__tarjeta {
+      display: grid;
+    }
+
+    .muestra__contenido {
+      padding: 1rem;
+      gap: 0.45rem;
+    }
+
+    .apariencia__nota {
+      margin: 0.6rem 0 0.9rem;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+// Mini sitio: usa las MISMAS variables que el sitio real (nucleo/tema.ts).
+.muestra {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radio-chico);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+.muestra__capa {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.muestra__contenido {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
+  padding: 1rem;
+}
+
+.muestra__sobre {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.muestra__titulo {
+  font-family: var(--fuente-titulos);
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+.muestra__texto {
+  font-size: 0.88rem;
+  color: var(--texto-suave);
+}
+
+.muestra__boton {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--primario);
+  color: var(--sobre-primario);
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+
+.muestra__tarjeta {
+  justify-self: stretch;
+  display: grid;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  font-size: 0.85rem;
+
+  span {
+    color: var(--texto-suave);
+  }
+}
+
+// Control para suavizar la imagen.
+.deslizador {
+  width: 100%;
+  height: 40px;
+  accent-color: var(--primario);
+}
+
+.deslizador__puntas {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}

@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.catalogo {
+  padding-block: 2rem;
+}
+
+.catalogo__cabeza {
+  margin-bottom: 1.2rem;
+
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    margin-bottom: 0.4rem;
+  }
+}
+
+.catalogo__filtros {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.catalogo__otros {
+  font-size: 1.6rem;
+  margin: 2.4rem 0 0.8rem;
+}
+
+.catalogo__categoria {
+  font-size: 1.25rem;
+  margin: 1.6rem 0 0.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--acento-suave);
+}
+
+// Renglones a lo ancho (dos columnas en pantallas grandes).
+.catalogo__grilla {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 820px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

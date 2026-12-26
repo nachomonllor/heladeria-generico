@@ -1,0 +1,40 @@
+-- Datos que usa el simulador de las pruebas. NO se corren en Supabase.
+-- (Las dos últimas columnas son la clase y [gramos, cuántos gustos entran].)
+-- La panadería está para verificar que este sitio no muestra otros rubros
+-- y que el dueño de otro negocio no entra al panel de una heladería.
+select plataforma_negocios.cargar_ejemplo('heladeria', 'Tu Heladería (demo)', 'heladeria-gustos',
+ 'Helado artesanal todos los días', 'Heladería de prueba. Hecho acá, con ingredientes de verdad.',
+ '[["Torta helada","Dulce de leche, chocolate y almendras.","Postres",32000,"unidad"],
+   ["Bombón suizo","Con corazón de dulce de leche.","Postres",5500,"unidad"],
+   ["Bombón helado","Crema bañada en chocolate.","Postres",3500,"unidad"],
+   ["Cucuruchos","Bolsa de 6, sin helado.","Extras",3000,"bolsa"],
+   ["Salsa de chocolate","","Para regalar",3500,"frasco"],
+   ["Un cuarto","","",9000,"¼ kg","tamano",[250,3]],
+   ["Medio kilo","","",16000,"½ kg","tamano",[500,4]],
+   ["Un kilo","","",26000,"1 kg","tamano",[1000,4]],
+   ["Dulce de leche","El clásico, bien cremoso.","Cremas",null,"","gusto"],
+   ["Chocolate","","Cremas",null,"","gusto"],
+   ["Vainilla","","Cremas",null,"","gusto"],
+   ["Tramontana","","Cremas",null,"","gusto"],
+   ["Limón","Al agua.","Frutales al agua",null,"","gusto"],
+   ["Frutilla","Al agua.","Frutales al agua",null,"","gusto"]]');
+select plataforma_negocios.cargar_ejemplo('heladeria-de-prueba', 'Helado Inventado (demo)', 'heladeria-gustos',
+ 'Helado artesanal de verdad', 'Heladería de prueba, la segunda.',
+ '[["Torta helada","Dulce de leche, chocolate y almendras.","Postres",32000,"unidad"],
+   ["Bombón suizo","Con corazón de dulce de leche.","Postres",5500,"unidad"],
+   ["Bombón helado","Crema bañada en chocolate.","Postres",3500,"unidad"],
+   ["Cucuruchos","Bolsa de 6, sin helado.","Extras",3000,"bolsa"],
+   ["Salsa de chocolate","","Para regalar",3500,"frasco"],
+   ["Un cuarto","","",9000,"¼ kg","tamano",[250,3]],
+   ["Medio kilo","","",16000,"½ kg","tamano",[500,4]],
+   ["Un kilo","","",26000,"1 kg","tamano",[1000,4]],
+   ["Dulce de leche","El clásico, bien cremoso.","Cremas",null,"","gusto"],
+   ["Chocolate","","Cremas",null,"","gusto"],
+   ["Vainilla","","Cremas",null,"","gusto"],
+   ["Tramontana","","Cremas",null,"","gusto"],
+   ["Limón","Al agua.","Frutales al agua",null,"","gusto"],
+   ["Frutilla","Al agua.","Frutales al agua",null,"","gusto"]]');
+select plataforma_negocios.cargar_ejemplo('demo-panaderia', 'Pan Inventado (demo)', 'panaderia',
+ 'Pan recién hecho', 'Panadería de prueba.',
+ '[["Pan francés","Crocante.","Panes",3000,"kilo"],
+   ["Medialunas","De manteca.","Facturas",9000,"docena"]]');

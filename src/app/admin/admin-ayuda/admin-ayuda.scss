@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.preguntar {
+  display: grid;
+  gap: 0.6rem;
+
+  @media (min-width: 560px) {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+
+  .chip {
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+// Lo que preguntó el dueño: globo a la derecha, como en un chat.
+.globo {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0 0 0.6rem auto;
+  padding: 0.6rem 1rem;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--primario);
+  color: var(--sobre-primario);
+  overflow-wrap: anywhere;
+}
+
+// Marca adonde se desplaza la pantalla: deja lugar para el menú fijo.
+.final {
+  display: block;
+  scroll-margin-top: 5rem;
+}
+
+.pasos {
+  margin: 0.6rem 0 1rem;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 1.05rem;
+
+  li::marker {
+    font-weight: 700;
+    color: var(--acento);
+  }
+}
+
+.respuesta .nota {
+  margin-bottom: 1rem;
+}
+
+.respuesta__otros {
+  margin-top: 1rem;
+  color: var(--texto-suave);
+}
+
+summary {
+  cursor: pointer;
+  margin: 0;
+}
+
+.temas {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+
+.tema {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--borde);
+  background: none;
+  color: var(--acento);
+  text-align: left;
+  cursor: pointer;
+}

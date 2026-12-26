@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.manana {
+  border-left: 5px solid var(--primario);
+}
+
+.manana__lista {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.pedido__cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+
+  p {
+    font-size: 0.85rem;
+  }
+}
+
+.pedido__nombre {
+  font-size: 1.1rem;
+}
+
+.pedido__items {
+  margin: 0 0 0.7rem;
+  padding-left: 1.2rem;
+  font-weight: 600;
+}
+
+.pedido__datos {
+  margin: 0 0 0.9rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.95rem;
+
+  div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.5rem;
+  }
+
+  dt {
+    color: var(--texto-suave);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.pedido__estado {
+  flex: 1 1 170px;
+
+  select {
+    min-height: 40px;
+    padding-block: 0.3rem;
+  }
+}

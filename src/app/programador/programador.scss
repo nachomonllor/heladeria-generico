@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.contenido {
+  padding-block: 1.3rem 4rem;
+}
+
+.entrega {
+  margin-top: 0.8rem;
+}
+
+// La tabla es ancha: se desliza sola, sin mover toda la página.
+.ancha {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  padding: 0.6rem 0.9rem 0.6rem 0;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+.falla {
+  color: #a3261c;
+  font-weight: 800;
+}
+
+.registro {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.registro li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0 0.65rem 0.8rem;
+  border-left: 3px solid var(--borde);
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.registro .registro--falla {
+  border-left-color: #a3261c;
+}
+
+code {
+  font-size: 0.85rem;
+}

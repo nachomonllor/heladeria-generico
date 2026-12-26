@@ -1,0 +1,106 @@
+@let t = actual.textos();
+
+<div class="cabecera">
+  <h1>Ajustes</h1>
+</div>
+
+<!-- Contraseña -->
+<section class="seccion">
+  <h2 class="seccion__titulo">Cambiar la contraseña</h2>
+  <p class="seccion__ayuda">Estás usando la cuenta {{ auth.usuario()?.email }}.</p>
+  <form (ngSubmit)="cambiarClave()" novalidate>
+    <div class="fila">
+      <div class="campo">
+        <label for="clave-nueva">Contraseña nueva</label>
+        <input id="clave-nueva" class="entrada" type="password" name="claveNueva" autocomplete="new-password" [(ngModel)]="claveNueva" />
+      </div>
+      <div class="campo">
+        <label for="clave-repetida">Escribila otra vez</label>
+        <input id="clave-repetida" class="entrada" type="password" name="claveRepetida" autocomplete="new-password" [(ngModel)]="claveRepetida" />
+      </div>
+    </div>
+    <button type="submit" class="boton boton--primario" [disabled]="cambiandoClave()">
+      {{ cambiandoClave() ? 'Cambiando…' : 'Cambiar contraseña' }}
+    </button>
+  </form>
+</section>
+
+<!-- Respaldo -->
+<section class="seccion">
+  <h2 class="seccion__titulo">Respaldo</h2>
+  <p class="seccion__ayuda">
+    Un respaldo es una copia de todo lo de tu página (datos, {{ t.item_plural }}, {{ t.solicitud_plural }} y también la papelera) en un archivo.
+    Guardalo en tu celular o mandátelo por mail.
+  </p>
+  <div class="acciones">
+    <button type="button" class="boton boton--primario" data-prueba="descargar-respaldo" [disabled]="ocupadoRespaldo()" (click)="descargar()">
+      Descargar un respaldo
+    </button>
+    <label class="boton boton--borde">
+      Restaurar un respaldo
+      <input class="solo-lectores" type="file" accept="application/json,.json" data-prueba="restaurar-respaldo"
+             [disabled]="ocupadoRespaldo()" (change)="restaurar($event)" />
+    </label>
+  </div>
+</section>
+
+<!-- Acciones masivas -->
+<section class="seccion">
+  <h2 class="seccion__titulo">Vaciar listas</h2>
+  <p class="seccion__ayuda">
+    Sirve para empezar de cero. No se borra nada: todo va a la papelera y antes se descarga un respaldo solo.
+  </p>
+  <div class="acciones">
+    <button type="button" class="boton boton--peligro" data-prueba="vaciar-items" (click)="abrir('items')">
+      Mandar todos los {{ t.item_plural }} a la papelera
+    </button>
+    <button type="button" class="boton boton--peligro" data-prueba="vaciar-pedidos" (click)="abrir('pedidos')">
+      Mandar todos los {{ t.solicitud_plural }} a la papelera
+    </button>
+  </div>
+
+  @if (accion()) {
+    <div class="confirmar" role="alertdialog" aria-labelledby="titulo-confirmar" data-prueba="confirmar">
+      <h3 id="titulo-confirmar">
+        ¿Mandar todos los {{ accion() === 'items' ? t.item_plural : t.solicitud_plural }} a la papelera?
+      </h3>
+      <p>Para confirmar, escribí <strong>{{ palabra }}</strong> en mayúsculas. Primero se va a descargar un respaldo.</p>
+      <input class="entrada" type="text" name="confirmacion" autocomplete="off" autocapitalize="characters"
+             [attr.aria-label]="'Escribí ' + palabra + ' para confirmar'" [(ngModel)]="confirmacion" />
+      <div class="acciones">
+        <button type="button" class="boton boton--peligro" data-prueba="confirmar-si"
+                [disabled]="confirmacion() !== palabra || ejecutando()" (click)="ejecutar()">
+          {{ ejecutando() ? 'Trabajando…' : 'Sí, mandar a la papelera' }}
+        </button>
+        <button type="button" class="boton boton--borde" (click)="cancelar()">Cancelar</button>
+      </div>
+    </div>
+  }
+</section>
+
+<!-- Link de acceso directo -->
+<section class="seccion">
+  <h2 class="seccion__titulo">Link de acceso directo (opcional)</h2>
+  <p class="seccion__ayuda">
+    Es un link que abre este panel sin escribir el email ni la contraseña. Sirve para guardarlo en los favoritos de tu celular.
+  </p>
+  <div class="nota nota--alerta">
+    <strong>Leé esto antes:</strong> el link lleva tu email y tu contraseña adentro y <strong>NO está encriptado</strong>.
+    Cualquiera que lo tenga puede entrar a tu panel. <strong>No lo compartas</strong> ni lo publiques.
+    Si alguien lo ve, cambiá la contraseña (arriba) y el link deja de funcionar.
+  </div>
+  <form class="directo" (ngSubmit)="generarEnlace()" novalidate>
+    <div class="campo">
+      <label for="clave-actual">Tu contraseña actual</label>
+      <input id="clave-actual" class="entrada" type="password" name="claveActual" autocomplete="current-password" [(ngModel)]="claveActual" />
+    </div>
+    <button type="submit" class="boton" [disabled]="generando()">{{ generando() ? 'Armando…' : 'Armar mi link' }}</button>
+  </form>
+  @if (enlaceDirecto()) {
+    <div class="campo directo__resultado">
+      <label for="enlace-directo">Tu link (guardalo en un lugar seguro)</label>
+      <textarea id="enlace-directo" class="entrada" readonly data-prueba="enlace-directo">{{ enlaceDirecto() }}</textarea>
+      <button type="button" class="boton boton--primario" (click)="copiarEnlace()">Copiar link</button>
+    </div>
+  }
+</section>

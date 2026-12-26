@@ -1,0 +1,89 @@
+<main class="panel">
+  <div class="contenedor contenido">
+    <div class="cabecera">
+      <h1>Programador</h1>
+      <a class="boton boton--chico boton--borde" routerLink="/admin">Ir al panel</a>
+    </div>
+
+    @switch (estado()) {
+      @case ('cargando') {
+        <div class="cargando">Cargando…</div>
+      }
+      @case ('sin-sesion') {
+        <p class="seccion">Primero <a routerLink="/admin/ingresar">entrá con tu cuenta</a> y después volvé a esta dirección.</p>
+      }
+      @case ('sin-permiso') {
+        <p class="seccion">No se pudo mostrar esta página. Es solo para el programador.</p>
+      }
+      @case ('listo') {
+        <div class="pastillas" role="group" aria-label="Período">
+          @for (p of periodos; track p) {
+            <button type="button" class="chip" [class.chip--activo]="dias() === p" (click)="cargar(p)">Últimos {{ p }} días</button>
+          }
+        </div>
+
+        <section class="seccion">
+          <h2 class="seccion__titulo">Cómo se usa cada página</h2>
+          <div class="ancha">
+            <table data-prueba="negocios">
+              <thead>
+                <tr>
+                  <th>Heladería</th><th>Visitas</th><th>Empezaron</th><th>Pedidos</th><th>Fallas</th>
+                  <th>Último pedido</th><th>Entró el dueño</th><th>Último cambio</th><th>Entrega</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (n of datos()?.negocios; track n.slug) {
+                  <tr>
+                    <td><a [routerLink]="baseDe(n.slug) || '/'">{{ n.nombre }}</a></td>
+                    <td>{{ n.visitas }}</td>
+                    <td>{{ n.empezados }}</td>
+                    <td>{{ n.pedidos }}</td>
+                    <td [class.falla]="n.errores > 0">{{ n.errores }}</td>
+                    <td>{{ momento(n.ultimo_pedido) || 'Nunca' }}</td>
+                    <td>{{ momento(n.ultimo_ingreso) || 'Nunca' }}</td>
+                    <td>{{ momento(n.ultimo_cambio) || 'Nunca' }}</td>
+                    <td>
+                      <button type="button" class="boton boton--chico" [disabled]="!!descargando()" (click)="descargarTodo(n.slug)">
+                        {{ descargando() === n.slug ? 'Descargando…' : 'Descargar todo' }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (avisoEntrega()) {
+            <p class="nota entrega" role="status" data-prueba="entrega">{{ avisoEntrega() }}</p>
+          }
+          <p class="suave entrega">“Descargar todo” trae datos de los clientes: mandáselo solo al dueño y después borralo de tu equipo.</p>
+        </section>
+
+        <app-actividad [dias]="dias()" />
+
+        <section class="seccion">
+          <div class="cabecera">
+            <h2 class="seccion__titulo">Registro</h2>
+            <button type="button" class="chip" [class.chip--activo]="soloFallas()" [attr.aria-pressed]="soloFallas()"
+                    (click)="soloFallas.set(!soloFallas())">Solo fallas</button>
+          </div>
+          <ul class="registro" data-prueba="registro">
+            @for (r of anotaciones(); track r.id) {
+              <li [class.registro--falla]="esFalla(r.tipo)">
+                <strong>{{ nombres[r.tipo] }}</strong>
+                <span class="suave">
+                  {{ momento(r.creado_en) }} · {{ r.negocio }} · {{ r.celular ? 'celular' : 'computadora' }}
+                  @if (r.ciudad) { · {{ r.ciudad }} }
+                  · {{ r.pantalla }}
+                </span>
+                @if (r.detalle) { <code>{{ r.detalle }}</code> }
+              </li>
+            } @empty {
+              <li class="suave">No hay nada anotado en este período.</li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+</main>

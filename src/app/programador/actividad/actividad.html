@@ -1,0 +1,69 @@
+<section class="seccion" data-prueba="actividad">
+  <h2 class="seccion__titulo">Actividad</h2>
+  <p class="seccion__ayuda">Tildá las columnas que querés ver. La zona es aproximada, según la conexión: con datos del celular puede salir otra ciudad.</p>
+
+  <div class="pastillas" role="group" aria-label="Vistas rápidas">
+    <button type="button" class="chip" [class.chip--activo]="esPorCiudad()" [attr.aria-pressed]="esPorCiudad()" (click)="verPorCiudad()">Visitas por ciudad</button>
+    <button type="button" class="chip" [class.chip--activo]="esTodo()" [attr.aria-pressed]="esTodo()" (click)="verTodo()">Ver todo</button>
+  </div>
+
+  <fieldset class="columnas">
+    <legend>Columnas</legend>
+    @for (c of todas; track c.id) {
+      <label><input type="checkbox" [checked]="vista().columnas.includes(c.id)" (change)="alternar(c.id)"> {{ c.nombre }}</label>
+    }
+  </fieldset>
+  <fieldset class="columnas">
+    <legend>Filas</legend>
+    <label><input type="checkbox" [checked]="vista().agrupar" (change)="cambiar('agrupar')"> Juntar las iguales y contarlas</label>
+    <label><input type="checkbox" [checked]="vista().soloVisitas" (change)="cambiar('soloVisitas')"> Solo visitas</label>
+  </fieldset>
+
+  @if (error()) {
+    <p class="nota" role="alert">{{ error() }}</p>
+  } @else if (!vista().columnas.length) {
+    <p class="suave">Tildá al menos una columna.</p>
+  } @else if (datos(); as d) {
+    @if (d.filas.length) {
+      <div class="ancha" tabindex="0" role="region" aria-label="Tabla de actividad">
+        <table>
+          <thead>
+            <tr>
+              @for (c of visibles(); track c.id) { <th>{{ c.nombre }}</th> }
+              @if (mostrada().agrupar) { <th class="numero">Cantidad</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of d.filas; track $index) {
+              <tr>
+                @for (c of visibles(); track c.id) {
+                  <td [class.detalle]="c.id === 'detalle'">
+                    @if (mapa(f, c.id); as enlace) {
+                      <a [href]="enlace" target="_blank" rel="noopener">{{ texto(f, c.id) }}</a>
+                    } @else {
+                      {{ texto(f, c.id) }}
+                    }
+                  </td>
+                }
+                @if (mostrada().agrupar) { <td class="numero"><strong>{{ f.cantidad }}</strong></td> }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="suave total" data-prueba="total">
+        @if (mostrada().agrupar) {
+          {{ d.filas.length }} {{ d.filas.length === 1 ? 'fila' : 'filas' }}, {{ d.total }} en total.
+        } @else if (d.total > d.filas.length) {
+          Las últimas {{ d.filas.length }} de {{ d.total }}.
+        } @else {
+          {{ d.total }} en total.
+        }
+      </p>
+    } @else {
+      <p class="suave">No hay nada en este período.</p>
+    }
+  } @else {
+    <p class="suave">Cargando…</p>
+  }
+</section>

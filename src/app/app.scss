@@ -1,0 +1,5 @@
+// El componente raíz no tiene estilos propios: los generales están en src/styles.scss.
+:host {
+  display: block;
+  min-height: 100dvh;
+}

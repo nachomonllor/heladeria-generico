@@ -1,0 +1,170 @@
+// =============================================================================
+// ESTILOS COMUNES DEL PANEL DEL DUEÑO
+// El panel usa SIEMPRE esta paleta clara, sin importar el fondo que el dueño
+// haya elegido para su sitio: así nunca queda ilegible.
+// =============================================================================
+
+.panel {
+  --fondo: #f5f6f8;
+  --texto: #1d1b20;
+  --texto-suave: rgba(29, 27, 32, 0.66);
+  --superficie: #ffffff;
+  --superficie-2: #eef0f4;
+  --borde: rgba(29, 27, 32, 0.14);
+  --primario: #2f5fd0;
+  --sobre-primario: #ffffff;
+  --acento: #2f5fd0;
+  --acento-suave: rgba(47, 95, 208, 0.12);
+  --sombra: 0 6px 20px rgba(30, 40, 70, 0.08);
+
+  min-height: 100dvh;
+  background: var(--fondo);
+  color: var(--texto);
+
+  // Título de cada pantalla, con su botón principal a la derecha.
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+
+    h1 {
+      font-size: 1.6rem;
+    }
+  }
+
+  // Bloque blanco con título.
+  .seccion {
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 1.15rem;
+    margin-bottom: 1rem;
+  }
+
+  .seccion__titulo {
+    font-size: 1.15rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .seccion__ayuda {
+    color: var(--texto-suave);
+    font-size: 0.93rem;
+    margin-bottom: 1rem;
+  }
+
+  // Fila de botones.
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  // Fila de filtros que se desliza con el dedo.
+  .pastillas {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.8rem;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .vacio {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--texto-suave);
+    border: 1.5px dashed var(--borde);
+    border-radius: var(--radio);
+  }
+
+  // Versiones anteriores (historial).
+  .versiones {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .version {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-chico);
+    background: var(--superficie-2);
+    font-size: 0.93rem;
+  }
+
+  .version__datos {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+
+  // Cuadraditos para elegir un color (sin códigos).
+  .colores {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 0.55rem;
+    max-width: 440px;
+  }
+
+  .color {
+    aspect-ratio: 1;
+    border-radius: 14px;
+    border: 2px solid var(--borde);
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+  }
+
+  .color--elegido {
+    outline: 3px solid var(--primario);
+    outline-offset: 2px;
+
+    &::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #ffffff;
+      mix-blend-mode: difference;
+    }
+  }
+
+  // "Elegir cualquier otro color": el selector visual del navegador, sin códigos.
+  .otro-color {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.8rem;
+    min-height: 48px;
+    padding: 0.35rem 1rem 0.35rem 0.4rem;
+    border: 1.5px solid var(--borde);
+    border-radius: 999px;
+    font-weight: 650;
+    cursor: pointer;
+
+    input[type='color'] {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      cursor: pointer;
+    }
+  }
+}

@@ -1,0 +1,40 @@
+@let t = actual.textos();
+
+<section class="contenedor catalogo">
+  <header class="catalogo__cabeza">
+    <h1>{{ t.titulo_items }}</h1>
+    @if (t.texto_items) {
+      <p class="suave">{{ t.texto_items }}</p>
+    }
+  </header>
+
+  <app-armador />
+
+  @if (actual.productos().length && actual.gustos().length) {
+    <h2 class="catalogo__otros">Postres y más</h2>
+  }
+
+  <!-- Filtro por categoría (solo si hay más de una) -->
+  @if (categorias().length > 1) {
+    <div class="catalogo__filtros" role="group" aria-label="Filtrar por categoría">
+      <button type="button" class="chip" [class.chip--activo]="categoria() === ''" (click)="categoria.set('')">Todo</button>
+      @for (c of categorias(); track c) {
+        <button type="button" class="chip" [class.chip--activo]="categoria() === c" (click)="categoria.set(c)">{{ c }}</button>
+      }
+    </div>
+  }
+
+  @for (grupo of grupos(); track grupo.nombre) {
+    @if (grupo.nombre && grupos().length > 1) {
+      <h3 class="catalogo__categoria">{{ grupo.nombre }}</h3>
+    }
+    <div class="catalogo__grilla">
+      @for (item of grupo.items; track item.id) {
+        <app-tarjeta-item [item]="item" />
+      }
+    </div>
+  }
+  @if (!actual.items().length) {
+    <p class="nota">Todavía no hay {{ t.item_plural }} cargados. Volvé pronto o escribinos por WhatsApp.</p>
+  }
+</section>

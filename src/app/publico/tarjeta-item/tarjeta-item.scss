@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.item {
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+}
+
+.item__foto {
+  width: 112px;
+  flex: none;
+  object-fit: cover;
+}
+
+// En una tarjeta angosta la foto va arriba: al costado no deja lugar para el precio y el botón.
+// En rem (339 px con la letra normal): con la letra grande hace falta más lugar.
+@container (max-width: 21.1875rem) {
+  .item {
+    flex-direction: column;
+  }
+
+  .item__foto {
+    width: 100%;
+    height: 170px;
+  }
+}
+
+.item__cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+}
+
+.item__nombre {
+  font-size: 1.12rem;
+}
+
+.item__descripcion {
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+
+.item__pie {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  // El botón (o el contador) queda siempre a la derecha, en todas las tarjetas:
+  // si no entra todo, el que baja de renglón es "grande" o "media docena".
+  .boton,
+  .contador {
+    flex: none;
+  }
+}
+
+.item__precio {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+
+  strong {
+    white-space: nowrap;
+    font-size: 1.15rem;
+    font-family: var(--fuente-titulos);
+  }
+}
+
+// Contador − 2 +
+.contador {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid var(--borde);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.contador__boton {
+  width: 42px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--acento);
+}
+
+.contador__numero {
+  min-width: 1.8rem;
+  text-align: center;
+  font-weight: 700;
+}

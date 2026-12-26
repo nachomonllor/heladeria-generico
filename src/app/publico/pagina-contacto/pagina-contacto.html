@@ -1,0 +1,68 @@
+@let n = actual.negocio();
+@let e = enlaces();
+
+@if (n && e) {
+  <section class="contenedor contacto">
+    <h1>Contacto</h1>
+
+    <div class="contacto__grilla">
+      @if (actual.tieneSeccion('horarios') && n.horarios.length) {
+        <div class="tarjeta">
+          <h2>Horarios</h2>
+          <dl class="horarios">
+            @for (h of n.horarios; track $index) {
+              <div class="horarios__fila">
+                <dt>{{ h.dias }}</dt>
+                <dd>{{ h.horas }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+
+      @if (actual.tieneSeccion('ubicacion') && (n.direccion || n.localidad)) {
+        <div class="tarjeta">
+          <h2>Dónde estamos</h2>
+          <p>{{ n.direccion }}@if (n.direccion && n.localidad) {, }{{ n.localidad }}</p>
+          @if (e.mapa) {
+            <a class="boton boton--borde contacto__boton" [href]="e.mapa" target="_blank" rel="noopener" data-prueba="mapa">
+              Abrir en Google Maps
+            </a>
+          }
+        </div>
+      }
+
+      <div class="tarjeta">
+        <h2>Escribinos</h2>
+        <div class="contacto__botones">
+          @if (e.whatsapp && actual.tieneSeccion('whatsapp')) {
+            <a class="boton boton--whatsapp" [href]="e.whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+          }
+          @if (e.telefono) {
+            <a class="boton boton--borde" [href]="e.telefono">Llamar al {{ n.telefono }}</a>
+          }
+          @if (actual.tieneSeccion('redes')) {
+            @if (e.instagram) {
+              <a class="boton boton--borde" [href]="e.instagram" target="_blank" rel="noopener">Instagram</a>
+            }
+            @if (e.facebook) {
+              <a class="boton boton--borde" [href]="e.facebook" target="_blank" rel="noopener">Facebook</a>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (actual.tieneSeccion('preguntas') && n.preguntas.length) {
+      <h2 class="contacto__subtitulo">Preguntas frecuentes</h2>
+      <div class="preguntas">
+        @for (p of n.preguntas; track $index) {
+          <details class="tarjeta pregunta">
+            <summary>{{ p.pregunta }}</summary>
+            <p class="suave">{{ p.respuesta }}</p>
+          </details>
+        }
+      </div>
+    }
+  </section>
+}

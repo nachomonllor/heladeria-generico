@@ -1,0 +1,121 @@
+@let t = actual.textos();
+@let d = datos();
+
+<div class="cabecera">
+  <h1>Resumen</h1>
+  <button type="button" class="boton boton--primario" [disabled]="!d" (click)="copiar()">Copiar resumen</button>
+</div>
+
+<div class="pastillas" role="group" aria-label="Período">
+  @for (p of periodos; track p) {
+    <button type="button" class="chip" [class.chip--activo]="dias() === p" (click)="cargar(p)">Últimos {{ p }} días</button>
+  }
+</div>
+
+@if (cargando() && !d) {
+  <div class="cargando">Cargando…</div>
+} @else if (d) {
+  <!-- Números grandes -->
+  <div class="numeros" data-prueba="numeros">
+    <div class="seccion numero">
+      <span class="numero__valor" data-prueba="visitas-total">{{ d.visitas_total }}</span>
+      <span class="suave">visitas ({{ d.visitas_celular }} desde el celular)</span>
+    </div>
+    <div class="seccion numero">
+      <span class="numero__valor" data-prueba="pedidos-total">{{ d.pedidos_total }}</span>
+      <span class="suave">{{ t.solicitud_plural }} ({{ d.pedidos_pendientes }} pendientes)</span>
+    </div>
+    <div class="seccion numero">
+      <span class="numero__valor">{{ cantidad(d.tasa) }}<small> de cada 100</small></span>
+      <span class="suave">visitas terminaron en {{ t.solicitud_singular }}</span>
+    </div>
+  </div>
+
+  <!-- Visitas por día -->
+  <section class="seccion">
+    <h2 class="seccion__titulo">Visitas por día</h2>
+    <div class="barras" [class.barras--muchas]="barrasVisitas().length > 15" role="img"
+         [attr.aria-label]="'Visitas por día: ' + d.visitas_total + ' en total'">
+      @for (b of barrasVisitas(); track b.dia) {
+        <div class="barra" [title]="b.etiqueta + ': ' + b.cantidad">
+          <span class="barra__valor">{{ b.cantidad || '' }}</span>
+          <span class="barra__relleno" [style.height.%]="b.alto"></span>
+          <span class="barra__dia">{{ b.etiqueta }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="doble">
+    <section class="seccion">
+      <h2 class="seccion__titulo">De dónde llegan</h2>
+      @for (o of origenes(); track o.nombre) {
+        <div class="renglon">
+          <span class="renglon__nombre">{{ o.nombre }}</span>
+          <span class="renglon__barra"><span [style.width.%]="o.ancho"></span></span>
+          <strong>{{ o.cantidad }}</strong>
+        </div>
+      } @empty {
+        <p class="suave">Todavía no hay visitas en este período.</p>
+      }
+    </section>
+
+    <section class="seccion">
+      <h2 class="seccion__titulo">Páginas más vistas</h2>
+      @for (p of paginas(); track p.nombre) {
+        <div class="renglon">
+          <span class="renglon__nombre">{{ p.nombre }}</span>
+          <span class="renglon__barra"><span [style.width.%]="p.ancho"></span></span>
+          <strong>{{ p.cantidad }}</strong>
+        </div>
+      } @empty {
+        <p class="suave">Todavía no hay visitas en este período.</p>
+      }
+    </section>
+  </div>
+
+  <!-- Pedidos por día -->
+  <section class="seccion">
+    <h2 class="seccion__titulo">{{ mayuscula(t.solicitud_plural) }} por día</h2>
+    <div class="barras barras--pedidos" [class.barras--muchas]="barrasPedidos().length > 15" role="img"
+         [attr.aria-label]="t.solicitud_plural + ' por día: ' + d.pedidos_total + ' en total'">
+      @for (b of barrasPedidos(); track b.dia) {
+        <div class="barra" [title]="b.etiqueta + ': ' + b.cantidad">
+          <span class="barra__valor">{{ b.cantidad || '' }}</span>
+          <span class="barra__relleno" [style.height.%]="b.alto"></span>
+          <span class="barra__dia">{{ b.etiqueta }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2 class="seccion__titulo">Gustos más pedidos</h2>
+    @for (m of gustosMasPedidos(); track m.nombre) {
+      <div class="renglon">
+        <span class="renglon__nombre">{{ m.nombre }}</span>
+        <span class="renglon__barra"><span [style.width.%]="m.ancho"></span></span>
+        <strong>{{ cantidad(m.cantidad) }}</strong>
+      </div>
+    } @empty {
+      <p class="suave">Todavía no hay {{ t.solicitud_plural }} en este período.</p>
+    }
+  </section>
+
+  <section class="seccion">
+    <h2 class="seccion__titulo">Lo más pedido</h2>
+    @for (m of masPedidos(); track m.nombre) {
+      <div class="renglon">
+        <span class="renglon__nombre">{{ m.nombre }}</span>
+        <span class="renglon__barra"><span [style.width.%]="m.ancho"></span></span>
+        <strong>{{ cantidad(m.cantidad) }}</strong>
+      </div>
+    } @empty {
+      <p class="suave">Todavía no hay {{ t.solicitud_plural }} en este período.</p>
+    }
+  </section>
+
+  <p class="suave resumen__nota">
+    Las visitas se cuentan sin guardar ningún dato de las personas. No se cuentan tus propias visitas mientras tenés el panel abierto.
+  </p>
+}

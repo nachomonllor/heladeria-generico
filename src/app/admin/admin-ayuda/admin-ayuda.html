@@ -1,0 +1,69 @@
+<div class="cabecera">
+  <h1>Ayuda</h1>
+  <a class="boton boton--chico boton--borde" href="/manual.pdf" target="_blank" rel="noopener">Ver el manual (PDF)</a>
+</div>
+
+<section class="seccion">
+  <h2 class="seccion__titulo">¿Qué querés hacer?</h2>
+  <p class="seccion__ayuda">Escribilo como te salga, no importa si hay errores. Por ejemplo: “se me terminó el limón”.</p>
+  <form class="preguntar" (ngSubmit)="preguntar()" novalidate>
+    <input class="entrada" type="text" name="pregunta" maxlength="200" autocomplete="off" enterkeyhint="send"
+           aria-label="Tu pregunta" placeholder="Escribí tu pregunta" [(ngModel)]="pregunta" />
+    <button type="submit" class="boton boton--primario">Preguntar</button>
+  </form>
+  @if (!charla().length) {
+    <div class="opciones">
+      @for (tema of frecuentes; track tema.id) {
+        <button type="button" class="chip" (click)="elegir(tema)">{{ tema.titulo }}</button>
+      }
+    </div>
+  }
+</section>
+
+<div aria-live="polite">
+  @for (c of charla(); track $index; let ultima = $last) {
+    @if (ultima) {
+      <span #final class="final"></span>
+    }
+    <p class="globo" data-prueba="pregunta">{{ c.pregunta }}</p>
+    <section class="seccion respuesta" data-prueba="respuesta" [attr.data-tema]="c.tema?.id ?? 'ninguno'">
+      @if (c.tema; as tema) {
+        <h2 class="seccion__titulo">{{ tema.titulo }}</h2>
+        <ol class="pasos">
+          @for (paso of tema.pasos; track $index) {
+            <li>{{ paso }}</li>
+          }
+        </ol>
+        @if (tema.nota) {
+          <p class="nota">{{ tema.nota }}</p>
+        }
+        @if (tema.ir; as ir) {
+          <a class="boton boton--primario" [routerLink]="actual.enlace(ir.ruta)">Ir a {{ ir.nombre }}</a>
+        }
+      } @else {
+        <h2 class="seccion__titulo">No estoy seguro de haber entendido</h2>
+        <p>
+          Probá con otras palabras, más cortas: “cambiar precio”, “subir foto”. Si es otra cosa, escribile a
+          <a [href]="firma.url" target="_blank" rel="noopener">quien te hizo la página</a>.
+        </p>
+      }
+      @if (c.otros.length) {
+        <p class="respuesta__otros">{{ c.tema ? '¿Era otra cosa?' : '¿Será alguna de estas?' }}</p>
+        <div class="opciones">
+          @for (otro of c.otros; track otro.id) {
+            <button type="button" class="chip" (click)="elegir(otro)">{{ otro.titulo }}</button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>
+
+<details class="seccion">
+  <summary class="seccion__titulo">Ver todos los temas</summary>
+  <ul class="temas">
+    @for (tema of temas; track tema.id) {
+      <li><button type="button" class="tema" (click)="elegir(tema)">{{ tema.titulo }}</button></li>
+    }
+  </ul>
+</details>

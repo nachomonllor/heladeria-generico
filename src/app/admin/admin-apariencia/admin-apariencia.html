@@ -1,0 +1,105 @@
+@let n = actual.negocio();
+@let b = borrador();
+@let t = tema();
+
+<div class="cabecera">
+  <h1>Apariencia</h1>
+</div>
+
+<div class="apariencia">
+  <div class="apariencia__controles">
+    <!-- Fondo: color -->
+    <section class="seccion">
+      <h2 class="seccion__titulo">Color de fondo</h2>
+      <p class="seccion__ayuda">Tocá un color. Si es oscuro, las letras se ponen claras solas.</p>
+      <div class="colores" data-prueba="colores-fondo">
+        @for (c of coloresFondo; track c.color) {
+          <button type="button" class="color" [style.background]="c.color" [title]="c.nombre" [attr.aria-label]="'Fondo ' + c.nombre"
+                  [class.color--elegido]="b.fondo_tipo === 'color' && b.fondo_color === c.color" (click)="elegirFondo(c.color)"></button>
+        }
+      </div>
+      <label class="otro-color">
+        <input type="color" data-prueba="otro-fondo" [value]="b.fondo_color" (input)="elegirFondo(valor($event))" />
+        Elegir cualquier otro color
+      </label>
+    </section>
+
+    <!-- Fondo: imagen -->
+    <section class="seccion">
+      <h2 class="seccion__titulo">O una imagen de fondo</h2>
+      <p class="seccion__ayuda">Puede ser una foto de tu local, una textura o un dibujo.</p>
+      <div class="acciones">
+        <label class="boton boton--chico" [class.boton--primario]="!b.fondo_imagen_url">
+          {{ subiendo() ? 'Subiendo…' : b.fondo_imagen_url ? 'Cambiar imagen' : 'Elegir imagen' }}
+          <input class="solo-lectores" type="file" accept="image/*" data-prueba="imagen-fondo" [disabled]="subiendo()" (change)="elegirImagen($event)" />
+        </label>
+        @if (b.fondo_imagen_url && b.fondo_tipo === 'color') {
+          <button type="button" class="boton boton--chico boton--borde" (click)="cambiar({ fondo_tipo: 'imagen' })">Volver a usar la imagen</button>
+        }
+        @if (b.fondo_tipo === 'imagen') {
+          <button type="button" class="boton boton--chico boton--borde" (click)="cambiar({ fondo_tipo: 'color' })">Usar solo el color</button>
+        }
+      </div>
+
+      @if (b.fondo_tipo === 'imagen' && b.fondo_imagen_url) {
+        <div class="campo apariencia__ajuste">
+          <span class="campo__titulo">Cómo se acomoda</span>
+          <div class="acciones" role="group" aria-label="Ajuste de la imagen">
+            @for (a of ajustes; track a.id) {
+              <button type="button" class="chip" [class.chip--activo]="b.fondo_ajuste === a.id" [title]="a.ayuda"
+                      (click)="cambiar({ fondo_ajuste: a.id })">{{ a.nombre }}</button>
+            }
+          </div>
+        </div>
+        <div class="campo">
+          <label for="suavizado">Suavizar la imagen para que se lean bien los textos</label>
+          <input id="suavizado" class="deslizador" type="range" min="0" max="100" step="5" [value]="b.fondo_suavizado"
+                 (input)="cambiar({ fondo_suavizado: numero($event) })" />
+          <div class="deslizador__puntas suave"><span>Imagen fuerte</span><span>Imagen suave</span></div>
+        </div>
+      }
+    </section>
+
+    <!-- Color de marca -->
+    <section class="seccion">
+      <h2 class="seccion__titulo">Color de los botones</h2>
+      <div class="colores" data-prueba="colores-marca">
+        @for (c of coloresMarca; track c.color) {
+          <button type="button" class="color" [style.background]="c.color" [title]="c.nombre" [attr.aria-label]="'Botones color ' + c.nombre"
+                  [class.color--elegido]="b.color_primario === c.color" (click)="elegirMarca(c.color)"></button>
+        }
+      </div>
+      <label class="otro-color">
+        <input type="color" [value]="b.color_primario" (input)="elegirMarca(valor($event))" />
+        Elegir cualquier otro color
+      </label>
+    </section>
+  </div>
+
+  <!-- Vista previa en vivo -->
+  <aside class="apariencia__previa">
+    <h2 class="seccion__titulo">Vista previa</h2>
+    <div class="muestra" data-prueba="vista-previa" [attr.data-fondo]="t.oscuro ? 'oscuro' : 'claro'" [style]="t.variables">
+      @if (t.imagen) {
+        <div class="muestra__capa" [style]="t.imagen"></div>
+        <div class="muestra__capa" [style]="t.velo"></div>
+      }
+      <div class="muestra__contenido">
+        <p class="muestra__sobre">{{ actual.rubro()?.nombre }}</p>
+        <p class="muestra__titulo">{{ n?.nombre }}</p>
+        <p class="muestra__texto">Así se van a leer los textos de tu página sobre este fondo.</p>
+        <span class="muestra__boton">{{ actual.textos().menu_formulario }}</span>
+        <div class="muestra__tarjeta">
+          <strong>{{ actual.textos().item_singular }} de ejemplo</strong>
+          <span>Así se ven las tarjetas.</span>
+        </div>
+      </div>
+    </div>
+    <p class="suave apariencia__nota">
+      {{ t.oscuro ? 'Fondo oscuro: los textos van en claro.' : 'Fondo claro: los textos van en oscuro.' }}
+    </p>
+    <button type="button" class="boton boton--primario boton--ancho" [disabled]="guardando() || subiendo() || !hayCambios()" (click)="guardar()">
+      {{ guardando() ? 'Guardando…' : hayCambios() ? 'Guardar apariencia' : 'Sin cambios para guardar' }}
+    </button>
+  </aside>
+</div>

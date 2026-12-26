@@ -1,0 +1,54 @@
+@let n = actual.negocio();
+
+@if (actual.tamanos().length && actual.gustos().length) {
+  <div class="armador" data-prueba="armador">
+    <section>
+      <h2 class="armador__titulo" id="titulo-tamano">Tamaño</h2>
+      <div class="tamanos" role="group" aria-labelledby="titulo-tamano">
+        @for (o of opcionesTamano(); track o.item.id) {
+          <button type="button" class="tamano" [class.elegido]="o.elegido" [attr.aria-pressed]="o.elegido" [disabled]="!!o.motivo"
+                  [attr.data-item]="o.item.id" (click)="tocarTamano(o)">
+            @if (o.item.foto_url) { <img class="tamano__foto" [src]="o.item.foto_url" alt="" loading="lazy" /> }
+            <span class="tamano__nombre">{{ o.item.nombre }}</span>
+            @if (n?.mostrar_precios && o.item.precio !== null) { <strong>{{ o.item.precio | precio: n?.moneda }}</strong> }
+            <span class="chico">{{ o.motivo || (o.item.max_gustos === 1 ? '1 gusto' : 'Hasta ' + o.item.max_gustos + ' gustos') }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class="armador__titulo" id="titulo-gustos">Gustos</h2>
+      <p class="suave" aria-live="polite" data-prueba="cuenta">{{ cuenta() }}</p>
+      @for (c of categorias(); track c.nombre) {
+        @if (c.nombre && categorias().length > 1) { <h3 class="armador__categoria">{{ c.nombre }}</h3> }
+        <div class="gustos" role="group" [attr.aria-label]="c.nombre || 'Gustos'">
+          @for (o of c.opciones; track o.item.id) {
+            <button type="button" class="gusto" [class.elegido]="o.elegido" [attr.aria-pressed]="o.elegido" [disabled]="!!o.motivo"
+                    [attr.data-item]="o.item.id" (click)="tocarGusto(o)">
+              @if (o.item.foto_url) { <img class="gusto__foto" [src]="o.item.foto_url" alt="" loading="lazy" /> }
+              <span class="gusto__texto">
+                <span class="gusto__nombre">{{ o.item.nombre }}</span>
+                @if (o.item.descripcion) { <span class="chico">{{ o.item.descripcion }}</span> }
+                @if (o.motivo === 'Se terminó' || o.aviso) { <span class="chico gusto__aviso">{{ o.motivo === 'Se terminó' ? o.motivo : o.aviso }}</span> }
+              </span>
+              <span class="gusto__tilde" aria-hidden="true">{{ o.elegido ? '✓' : '' }}</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    @if (tamano() || gustos().length) {
+      <div class="armado" [class.armado--arriba]="carrito.unidades() > 0" data-prueba="armado">
+        <div class="armado__texto">
+          <strong>{{ tamano()?.nombre ?? 'Tu helado' }}@if (tamano()?.precio != null && n?.mostrar_precios) { · {{ tamano()!.precio | precio: n?.moneda }} }</strong>
+          <span class="chico">{{ nombresGustos() || falta() }}</span>
+          @if (nombresGustos() && falta()) { <span class="chico">{{ falta() }}</span> }
+        </div>
+        <button type="button" class="boton boton--primario" [disabled]="!!falta()" (click)="agregar()">Agregar</button>
+      </div>
+    }
+    <p class="nota agregado" role="status" [hidden]="!agregado()">{{ agregado() }} Podés armar otro o tocar “Continuar”.</p>
+  </div>
+}
