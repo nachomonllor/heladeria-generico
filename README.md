@@ -15,6 +15,14 @@ Página para heladerías en Angular + Supabase: el cliente arma su pote (tamaño
 
 Las reglas están en `src/app/nucleo/gustos.ts`, y la base, en `supabase/heladeria.sql` (ya aplicado).
 
+## Idiomas
+
+El dueño elige español, inglés, francés o portugués en `/admin/idioma` y cambia todo: panel, página, ayuda, manual y mensaje de WhatsApp. No hay traducción automática ni servicios de afuera: los textos están en `src/app/idiomas/en.ts`, `fr.ts` y `pt.ts`, y la ayuda en `src/app/admin/admin-ayuda/traducciones/`. La clave es el texto en español.
+
+- En la base queda siempre lo que escribió el dueño. Los gustos y postres más comunes se traducen al mostrarlos; lo que no está en el diccionario se ve como lo escribió, y el panel se lo lista.
+- Al sumar un texto en pantalla: en el HTML `{{ 'Hola' | tr }}`, en el código `tr('Hola')`, y la traducción en los tres archivos. Si falta alguna, falla `pruebas/18-idiomas.prueba.ts`.
+- Una base nueva necesita la columna `negocios.idioma` (está al final de `supabase/heladeria.sql`).
+
 ## Correrlo
 
 ```
@@ -38,7 +46,7 @@ Cambiar los 4 datos de `supabase/nueva-heladeria.sql` y correrlo en el SQL Edito
 
 ## Ayuda y manual
 
-La Ayuda del panel (`/admin/ayuda`) y el manual (`public/manual.pdf`) salen del mismo archivo: `src/app/admin/admin-ayuda/temas.ts`. La Ayuda no usa inteligencia artificial ni servicios de afuera: busca el tema más parecido a la pregunta, tolerando errores de tipeo. Para enseñarle algo, sumar una frase o un tema ahí. Para rehacer el PDF después de un cambio:
+La Ayuda del panel (`/admin/ayuda`) y el manual (`public/manual.pdf`, y `manual-en`, `manual-fr`, `manual-pt`) salen del mismo archivo: `src/app/admin/admin-ayuda/temas.ts`. La Ayuda no usa inteligencia artificial ni servicios de afuera: busca el tema más parecido a la pregunta, tolerando errores de tipeo. Para enseñarle algo, sumar una frase o un tema ahí. Para rehacer el PDF después de un cambio:
 
 ```
 npx ng build && npm run manual && npx ng build

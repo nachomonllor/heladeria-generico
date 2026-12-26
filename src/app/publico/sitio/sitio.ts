@@ -1,8 +1,10 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
 import { Component, DOCUMENT, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { tr } from '../../idiomas/idioma';
 import { environment } from '../../../environments/environment';
 import { LogoNegocio } from '../../compartido/logo-negocio/logo-negocio';
 import { Carrito } from '../../nucleo/carrito';
@@ -21,7 +23,7 @@ import { BotonLectura } from '../boton-lectura/boton-lectura';
  */
 @Component({
   selector: 'app-sitio',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LogoNegocio, BotonLectura],
+  imports: [TrPipe, RouterOutlet, RouterLink, RouterLinkActive, LogoNegocio, BotonLectura],
   templateUrl: './sitio.html',
   styleUrl: './sitio.scss',
 })
@@ -55,7 +57,7 @@ export class Sitio {
 
   protected readonly enlaceWhatsapp = computed(() => {
     const n = this.actual.negocio();
-    return n?.whatsapp && this.actual.tieneSeccion('whatsapp') ? enlaceWhatsapp(n.whatsapp, `¡Hola! Vi la página de ${n.nombre}.`) : '';
+    return n?.whatsapp && this.actual.tieneSeccion('whatsapp') ? enlaceWhatsapp(n.whatsapp, tr('¡Hola! Vi la página de {x}.', { x: this.actual.nombre() })) : '';
   });
   protected readonly enlaceInstagram = computed(() => {
     const n = this.actual.negocio();
@@ -67,7 +69,7 @@ export class Sitio {
    * un cliente no puede creer que le está pidiendo a la heladería de verdad.
    */
   protected readonly aviso = computed(
-    () => this.actual.textos().aviso || (this.actual.negocio()?.es_ejemplo ? 'Sitio de demostración · negocio ficticio' : ''),
+    () => this.actual.textos().aviso || (this.actual.negocio()?.es_ejemplo ? tr('Sitio de demostración · negocio ficticio') : ''),
   );
 
   constructor() {
@@ -83,7 +85,7 @@ export class Sitio {
       if (!n) return;
       this.carrito.usar(n.id);
       void this.actual.cargarItems();
-      this.titulo.setTitle(n.nombre);
+      this.titulo.setTitle(this.actual.nombre());
       ponerFavicon(n);
     });
 

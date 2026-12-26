@@ -1,4 +1,5 @@
 // Funciones chicas de formato que usan varios componentes.
+import { region, tr } from '../idiomas/idioma';
 import { Negocio, RenglonPedido, Textos } from './modelos';
 
 /** Textos de respaldo por si a un módulo o rubro le falta alguno. */
@@ -46,13 +47,13 @@ export function mayuscula(texto: string): string {
 /** Precio con la moneda del negocio: '$ 12.500'. Sin precio -> ''. */
 export function formatearPrecio(valor: number | null | undefined, moneda: string): string {
   if (valor === null || valor === undefined) return '';
-  if (Number(valor) === 0) return 'Gratis';
-  return `${moneda} ${Number(valor).toLocaleString('es-AR', { maximumFractionDigits: 2 })}`;
+  if (Number(valor) === 0) return tr('Gratis');
+  return `${moneda} ${Number(valor).toLocaleString(region(), { maximumFractionDigits: 2 })}`;
 }
 
 /** Cantidades sin ceros de más: 2 -> '2', 1.5 -> '1,5'. */
 export function formatearCantidad(valor: number): string {
-  return Number(valor).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  return Number(valor).toLocaleString(region(), { maximumFractionDigits: 2 });
 }
 
 /** '2026-11-14' -> 'sábado 14 de noviembre'. */
@@ -60,16 +61,16 @@ export function formatearDia(fecha: string | null | undefined, corto = false): s
   if (!fecha) return '';
   const [a, m, d] = fecha.slice(0, 10).split('-').map(Number);
   const dia = new Date(a, (m ?? 1) - 1, d ?? 1);
-  return dia.toLocaleDateString('es-AR', corto ? { day: 'numeric', month: 'numeric' } : { weekday: 'long', day: 'numeric', month: 'long' });
+  return dia.toLocaleDateString(region(), corto ? { day: 'numeric', month: 'numeric' } : { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /** Fecha y hora de un registro: '14/11 22:30'. */
 export function formatearMomento(iso: string | null | undefined): string {
   if (!iso) return '';
   const momento = new Date(iso);
-  const dia = momento.toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric', year: '2-digit' });
-  const hora = momento.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
-  return `${dia} a las ${hora}`;
+  const dia = momento.toLocaleDateString(region(), { day: 'numeric', month: 'numeric', year: '2-digit' });
+  const hora = momento.toLocaleTimeString(region(), { hour: '2-digit', minute: '2-digit' });
+  return tr('{dia} a las {hora}', { dia, hora });
 }
 
 /** Fecha de hoy en formato 'aaaa-mm-dd' (hora local del navegador). */
@@ -142,7 +143,7 @@ export function totalDe(renglones: RenglonPedido[]): number | null {
 
 /** Texto de un renglón: '2 x Medio kilo: Limón, Chocolate'. */
 export function textoRenglon(r: RenglonPedido): string {
-  const nombre = r.gustos?.length ? `${r.nombre}: ${r.gustos.join(', ')}` : r.nombre;
+  const nombre = r.gustos?.length ? `${tr(r.nombre)}: ${r.gustos.map((g) => tr(g)).join(', ')}` : tr(r.nombre);
   return r.cantidad === 1 ? nombre : `${formatearCantidad(r.cantidad)} x ${nombre}`;
 }
 

@@ -3,17 +3,17 @@
 
 @if (n && e) {
   <section class="contenedor contacto">
-    <h1>Contacto</h1>
+    <h1>{{ 'Contacto' | tr }}</h1>
 
     <div class="contacto__grilla">
       @if (actual.tieneSeccion('horarios') && n.horarios.length) {
         <div class="tarjeta">
-          <h2>Horarios</h2>
+          <h2>{{ 'Horarios' | tr }}</h2>
           <dl class="horarios">
             @for (h of n.horarios; track $index) {
               <div class="horarios__fila">
-                <dt>{{ h.dias }}</dt>
-                <dd>{{ h.horas }}</dd>
+                <dt>{{ h.dias | trHorario }}</dt>
+                <dd>{{ h.horas | trHorario }}</dd>
               </div>
             }
           </dl>
@@ -22,24 +22,24 @@
 
       @if (actual.tieneSeccion('ubicacion') && (n.direccion || n.localidad)) {
         <div class="tarjeta">
-          <h2>Dónde estamos</h2>
+          <h2>{{ 'Dónde estamos' | tr }}</h2>
           <p>{{ n.direccion }}@if (n.direccion && n.localidad) {, }{{ n.localidad }}</p>
           @if (e.mapa) {
             <a class="boton boton--borde contacto__boton" [href]="e.mapa" target="_blank" rel="noopener" data-prueba="mapa">
-              Abrir en Google Maps
+              {{ 'Abrir en Google Maps' | tr }}
             </a>
           }
         </div>
       }
 
       <div class="tarjeta">
-        <h2>Escribinos</h2>
+        <h2>{{ 'Escribinos' | tr }}</h2>
         <div class="contacto__botones">
           @if (e.whatsapp && actual.tieneSeccion('whatsapp')) {
             <a class="boton boton--whatsapp" [href]="e.whatsapp" target="_blank" rel="noopener">WhatsApp</a>
           }
           @if (e.telefono) {
-            <a class="boton boton--borde" [href]="e.telefono">Llamar al {{ n.telefono }}</a>
+            <a class="boton boton--borde" [href]="e.telefono">{{ 'Llamar al {x}' | tr: { x: n.telefono } }}</a>
           }
           @if (actual.tieneSeccion('redes')) {
             @if (e.instagram) {
@@ -54,12 +54,12 @@
     </div>
 
     @if (actual.tieneSeccion('preguntas') && n.preguntas.length) {
-      <h2 class="contacto__subtitulo">Preguntas frecuentes</h2>
+      <h2 class="contacto__subtitulo">{{ 'Preguntas frecuentes' | tr }}</h2>
       <div class="preguntas">
         @for (p of n.preguntas; track $index) {
           <details class="tarjeta pregunta">
-            <summary>{{ p.pregunta }}</summary>
-            <p class="suave">{{ p.respuesta }}</p>
+            <summary>{{ p.pregunta | tr }}</summary>
+            <p class="suave">{{ p.respuesta | tr }}</p>
           </details>
         }
       </div>

@@ -135,7 +135,7 @@ for (const { modulo, slug, base } of CASOS) {
       // El aviso de que el link NO está encriptado y no se comparte está siempre a la vista.
       const aviso = page.locator('.nota--alerta');
       await expect(aviso).toContainText('NO está encriptado');
-      await expect(aviso).toContainText('No lo compartas');
+      await expect(aviso).toContainText('no lo compartas');
 
       // Con la contraseña equivocada no arma nada.
       await page.locator('#clave-actual').fill('no-es');

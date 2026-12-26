@@ -1,3 +1,4 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Item } from '../../nucleo/modelos';
 import { NegocioActual } from '../../nucleo/negocio-actual';
@@ -7,7 +8,7 @@ import { TarjetaItem } from '../tarjeta-item/tarjeta-item';
 /** Armar un pote y, abajo, los demás productos agrupados por categoría. */
 @Component({
   selector: 'app-pagina-catalogo',
-  imports: [Armador, TarjetaItem],
+  imports: [TrPipe, Armador, TarjetaItem],
   templateUrl: './pagina-catalogo.html',
   styleUrl: './pagina-catalogo.scss',
 })

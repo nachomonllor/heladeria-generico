@@ -1,8 +1,10 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { PrecioPipe } from '../../compartido/precio.pipe';
 import { Carrito } from '../../nucleo/carrito';
-import { alcanzaPara, avisoDeStock, etiquetaDe, seTermino } from '../../nucleo/gustos';
+import { alcanzaPara, avisoDeStock, noQueda, seTermino } from '../../nucleo/gustos';
 import { Item } from '../../nucleo/modelos';
 import { NegocioActual } from '../../nucleo/negocio-actual';
 
@@ -21,7 +23,7 @@ interface Opcion {
  */
 @Component({
   selector: 'app-armador',
-  imports: [PrecioPipe],
+  imports: [TrPipe, PrecioPipe],
   templateUrl: './armador.html',
   styleUrl: './armador.scss',
 })
@@ -46,7 +48,7 @@ export class Armador {
     this.actual.tamanos().map((item) => {
       const elegido = item.id === this.tamanoId();
       const falta = this.gustos().find((g) => !alcanzaPara(g, item));
-      const motivo = elegido ? '' : falta ? `${falta.nombre} no alcanza` : this.gustos().length > (item.max_gustos ?? 0) ? 'Elegiste más gustos' : '';
+      const motivo = elegido ? '' : falta ? tr('{x} no alcanza', { x: tr(falta.nombre) }) : this.gustos().length > (item.max_gustos ?? 0) ? tr('Elegiste más gustos') : '';
       return { item, elegido, motivo, aviso: '' };
     }),
   );
@@ -59,7 +61,7 @@ export class Armador {
     for (const item of this.actual.gustos()) {
       const elegido = this.gustos().some((g) => g.id === item.id);
       const aviso = avisoDeStock(item, this.actual.tamanos());
-      const motivo = seTermino(item) || aviso === 'Se terminó' ? 'Se terminó'
+      const motivo = noQueda(item, this.actual.tamanos()) ? aviso
         : elegido ? ''
         : tamano && !alcanzaPara(item, tamano) ? aviso
         : lleno || (!tamano && this.gustos().length >= tope) ? 'lleno'
@@ -75,15 +77,14 @@ export class Armador {
   protected readonly cuenta = computed(() => {
     const t = this.tamano();
     const van = this.gustos().length;
-    if (!t) return van ? `Llevás ${van}.` : 'Cuántos entran depende del tamaño.';
+    if (!t) return van ? tr('Llevás {n}.', { n: van }) : tr('Cuántos entran depende del tamaño.');
     const max = t.max_gustos ?? 0;
-    if (van >= max) return max === 1 ? 'Ya elegiste el gusto. Para cambiarlo, tocalo de nuevo.' : `Ya elegiste los ${max}. Para cambiar uno, tocalo de nuevo.`;
-    return `${t.nombre}: hasta ${max}. Llevás ${van}.`;
+    if (van >= max) return max === 1 ? tr('Ya elegiste el gusto. Para cambiarlo, tocalo de nuevo.') : tr('Ya elegiste los {n}. Para cambiar uno, tocalo de nuevo.', { n: max });
+    return tr('{x}: hasta {max}. Llevás {n}.', { x: tr(t.nombre), max, n: van });
   });
 
-  protected readonly nombresGustos = computed(() => this.gustos().map((g) => g.nombre).join(', '));
-  protected readonly falta = computed(() => (!this.tamano() ? 'Falta elegir el tamaño.' : !this.gustos().length ? 'Falta elegir los gustos.' : ''));
-  protected readonly etiqueta = etiquetaDe;
+  protected readonly nombresGustos = computed(() => this.gustos().map((g) => tr(g.nombre)).join(', '));
+  protected readonly falta = computed(() => (!this.tamano() ? tr('Falta elegir el tamaño.') : !this.gustos().length ? tr('Falta elegir los gustos.') : ''));
 
   protected tocarTamano(o: Opcion): void {
     if (!o.motivo) this.tamanoId.set(o.elegido ? '' : o.item.id);
@@ -99,7 +100,7 @@ export class Armador {
     const tamano = this.tamano();
     if (!tamano || this.falta()) return;
     this.carrito.agregarPote(tamano, this.gustos());
-    const texto = `Agregado: ${tamano.nombre.toLowerCase()} de ${this.nombresGustos()}.`;
+    const texto = tr('Agregado: {x} de {y}.', { x: tr(tamano.nombre).toLowerCase(), y: this.nombresGustos() });
     this.tamanoId.set('');
     this.gustosIds.set([]);
     this.agregado.set(texto);

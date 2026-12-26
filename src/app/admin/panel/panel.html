@@ -5,25 +5,27 @@
   <div class="panel">
     <header class="barra">
       <div class="barra__titulo">
-        <span class="suave">Panel de</span>
-        <strong>{{ n.nombre }}</strong>
+        <span class="suave">{{ 'Panel de' | tr }}</span>
+        <strong>{{ actual.nombre() }}</strong>
       </div>
-      <a class="boton boton--chico boton--borde" [href]="actual.enlace()" target="_blank" rel="noopener">Ver mi página</a>
-      <a class="boton boton--chico boton--borde barra__ayuda" [routerLink]="actual.enlace('admin/ayuda')" aria-label="Ayuda">?</a>
-      <button type="button" class="boton boton--chico" (click)="salir()">Salir</button>
+      <a class="boton boton--chico boton--borde" [href]="actual.enlace()" target="_blank" rel="noopener">{{ 'Ver mi página' | tr }}</a>
+      <a class="boton boton--chico boton--borde barra__ayuda" [routerLink]="actual.enlace('admin/ayuda')" [attr.aria-label]="'Ayuda' | tr">?</a>
+      <button type="button" class="boton boton--chico" (click)="salir()">{{ 'Salir' | tr }}</button>
     </header>
 
-    <nav class="menu" aria-label="Secciones del panel">
+    <nav class="menu" [attr.aria-label]="'Secciones del panel' | tr">
       <a class="menu__enlace" [routerLink]="actual.enlace('admin')" routerLinkActive="menu__enlace--activo"
          [routerLinkActiveOptions]="{ exact: true }">{{ mayuscula(t.solicitud_plural) }}</a>
       @for (s of secciones; track s.ruta) {
-        <a class="menu__enlace" [routerLink]="actual.enlace(s.ruta)" routerLinkActive="menu__enlace--activo">{{ s.titulo }}</a>
+        <a class="menu__enlace" [routerLink]="actual.enlace(s.ruta)" routerLinkActive="menu__enlace--activo">{{ s.titulo | tr }}</a>
       }
-      <a class="menu__enlace" [routerLink]="actual.enlace('admin/negocio')" routerLinkActive="menu__enlace--activo">Mi negocio</a>
-      <a class="menu__enlace" [routerLink]="actual.enlace('admin/apariencia')" routerLinkActive="menu__enlace--activo">Apariencia</a>
-      <a class="menu__enlace" [routerLink]="actual.enlace('admin/resumen')" routerLinkActive="menu__enlace--activo">Resumen</a>
-      <a class="menu__enlace" [routerLink]="actual.enlace('admin/ajustes')" routerLinkActive="menu__enlace--activo">Ajustes</a>
-      <a class="menu__enlace" [routerLink]="actual.enlace('admin/ayuda')" routerLinkActive="menu__enlace--activo">Ayuda</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/negocio')" routerLinkActive="menu__enlace--activo">{{ 'Mi negocio' | tr }}</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/apariencia')" routerLinkActive="menu__enlace--activo">{{ 'Apariencia' | tr }}</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/resumen')" routerLinkActive="menu__enlace--activo">{{ 'Resumen' | tr }}</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/ajustes')" routerLinkActive="menu__enlace--activo">{{ 'Ajustes' | tr }}</a>
+      <!-- "Idioma" lleva el globo para encontrarlo aunque se haya elegido uno que no se entiende. -->
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/idioma')" routerLinkActive="menu__enlace--activo"><span aria-hidden="true">🌐 </span>{{ 'Idioma' | tr }}</a>
+      <a class="menu__enlace" [routerLink]="actual.enlace('admin/ayuda')" routerLinkActive="menu__enlace--activo">{{ 'Ayuda' | tr }}</a>
     </nav>
 
     <main class="contenedor panel__contenido">

@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, inject, signal } from '@angular/core';
 import { PrecioPipe } from '../../compartido/precio.pipe';
 import { Avisos } from '../../nucleo/avisos';
@@ -15,7 +17,7 @@ import {
  */
 @Component({
   selector: 'app-admin-pedidos',
-  imports: [PrecioPipe],
+  imports: [TrPipe, PrecioPipe],
   templateUrl: './admin-pedidos.html',
   styleUrl: './admin-pedidos.scss',
 })
@@ -76,19 +78,19 @@ export class AdminPedidos {
     let numero = soloDigitos(p.telefono).replace(/^0+/, '');
     const negocio = soloDigitos(this.actual.negocio()?.whatsapp ?? '');
     if (negocio.startsWith('54') && !numero.startsWith('54')) numero = `549${numero}`;
-    return enlaceWhatsapp(numero, `¡Hola ${p.nombre}! Te escribo por tu ${this.actual.textos().solicitud_singular}.`);
+    return enlaceWhatsapp(numero, tr('¡Hola {x}! Te escribo por tu pedido.', { x: p.nombre }));
   }
 
   async cambiarEstado(p: Pedido, estado: string): Promise<void> {
-    await this.guardar(p, { estado }, `Quedó como “${this.nombreEstado(estado)}”.`);
+    await this.guardar(p, { estado }, tr('Quedó como “{x}”.', { x: tr(this.nombreEstado(estado)) }));
   }
 
   async mandarAPapelera(p: Pedido): Promise<void> {
-    await this.guardar(p, { borrado_en: new Date().toISOString() }, 'Se mandó a la papelera. Lo podés restaurar cuando quieras.');
+    await this.guardar(p, { borrado_en: new Date().toISOString() }, tr('Se mandó a la papelera. Lo podés restaurar cuando quieras.'));
   }
 
   async restaurar(p: Pedido): Promise<void> {
-    await this.guardar(p, { borrado_en: null }, 'Restaurado.');
+    await this.guardar(p, { borrado_en: null }, tr('Restaurado.'));
   }
 
   private async guardar(p: Pedido, cambios: Partial<Pick<Pedido, 'estado' | 'borrado_en'>>, mensaje: string): Promise<void> {

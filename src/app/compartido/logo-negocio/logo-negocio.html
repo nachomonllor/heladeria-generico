@@ -1,6 +1,6 @@
 <span class="logo" [style.width.px]="tamano()" [style.height.px]="tamano()" [style.font-size.px]="tamano() * 0.4">
   @if (conImagen()) {
-    <img class="logo__imagen" [src]="logoUrl()" [alt]="'Logo de ' + nombre()" />
+    <img class="logo__imagen" [src]="logoUrl()" [alt]="'Logo de {x}' | tr: { x: nombre() }" />
   } @else {
     <span class="logo__letras" aria-hidden="true">{{ letras() }}</span>
   }

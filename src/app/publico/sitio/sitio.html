@@ -2,18 +2,19 @@
 @let tema = temaVisible();
 
 @if (actual.estado() === 'cargando') {
-  <div class="cargando">Cargando…</div>
+  <!-- Sin palabras: todavía no se sabe en qué idioma está la página. -->
+  <div class="cargando" role="status">…</div>
 } @else if (actual.estado() === 'no-existe') {
   <main class="aviso-central contenedor">
-    <h1>No encontramos esta página</h1>
-    <p class="suave">Puede que la dirección esté mal escrita o que el negocio ya no esté publicado.</p>
-    <a class="boton boton--primario" routerLink="/">Ir al inicio</a>
+    <h1>{{ 'No encontramos esta página' | tr }}</h1>
+    <p class="suave">{{ 'Puede que la dirección esté mal escrita o que el negocio ya no esté publicado.' | tr }}</p>
+    <a class="boton boton--primario" routerLink="/">{{ 'Ir al inicio' | tr }}</a>
   </main>
 } @else if (actual.estado() === 'error') {
   <main class="aviso-central contenedor">
-    <h1>No pudimos cargar la página</h1>
+    <h1>{{ 'No pudimos cargar la página' | tr }}</h1>
     <p class="suave">{{ actual.mensajeError() }}</p>
-    <a class="boton boton--primario" [href]="actual.enlace()">Probar de nuevo</a>
+    <a class="boton boton--primario" [href]="actual.enlace()">{{ 'Probar de nuevo' | tr }}</a>
   </main>
 } @else if (n && tema) {
   <!-- Las variables de color del tema se aplican acá: todo lo de adentro las hereda. -->
@@ -30,21 +31,21 @@
     <header class="encabezado">
       <div class="contenedor encabezado__fila">
         <a class="encabezado__marca" [routerLink]="actual.enlace()">
-          <app-logo-negocio [nombre]="n.nombre" [logoUrl]="n.logo_url" [usarIniciales]="n.usar_iniciales" [tamano]="42" />
-          <span class="encabezado__nombre">{{ n.nombre }}</span>
+          <app-logo-negocio [nombre]="actual.nombre()" [logoUrl]="n.logo_url" [usarIniciales]="n.usar_iniciales" [tamano]="42" />
+          <span class="encabezado__nombre">{{ actual.nombre() }}</span>
         </a>
         <app-boton-lectura />
       </div>
-      <nav class="menu contenedor" aria-label="Secciones del sitio">
+      <nav class="menu contenedor" [attr.aria-label]="'Secciones del sitio' | tr">
         <a class="menu__enlace" [routerLink]="actual.enlace()" routerLinkActive="menu__enlace--activo"
-           [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
+           [routerLinkActiveOptions]="{ exact: true }">{{ 'Inicio' | tr }}</a>
         <a class="menu__enlace" [routerLink]="actual.enlace('catalogo')" routerLinkActive="menu__enlace--activo">
           {{ actual.textos().menu_items }}
         </a>
         <a class="menu__enlace" [routerLink]="actual.enlace('pedir')" routerLinkActive="menu__enlace--activo">
           {{ actual.textos().menu_formulario }}
         </a>
-        <a class="menu__enlace" [routerLink]="actual.enlace('contacto')" routerLinkActive="menu__enlace--activo">Contacto</a>
+        <a class="menu__enlace" [routerLink]="actual.enlace('contacto')" routerLinkActive="menu__enlace--activo">{{ 'Contacto' | tr }}</a>
       </nav>
     </header>
 
@@ -55,7 +56,7 @@
     <footer class="pie">
       <div class="contenedor pie__fila">
         <div>
-          <strong>{{ n.nombre }}</strong>
+          <strong>{{ actual.nombre() }}</strong>
           @if (n.direccion || n.localidad) {
             <p class="suave">{{ n.direccion }}@if (n.direccion && n.localidad) {, }{{ n.localidad }}</p>
           }
@@ -67,17 +68,17 @@
           @if (enlaceInstagram()) {
             <a [href]="enlaceInstagram()" target="_blank" rel="noopener">Instagram</a>
           }
-          <a [routerLink]="actual.enlace('contacto')">Horarios y contacto</a>
-          <a [routerLink]="actual.enlace('admin')">Ingreso del dueño</a>
+          <a [routerLink]="actual.enlace('contacto')">{{ 'Horarios y contacto' | tr }}</a>
+          <a [routerLink]="actual.enlace('admin')">{{ 'Ingreso del dueño' | tr }}</a>
         </div>
       </div>
-      <p class="pie__firma contenedor">Contamos las visitas y su zona aproximada, sin identificarte.</p>
+      <p class="pie__firma contenedor">{{ 'Contamos las visitas y su zona aproximada, sin identificarte.' | tr }}</p>
       @if (firma.texto) {
         <p class="pie__firma contenedor">
           @if (firma.url) {
-            <a [href]="firma.url" target="_blank" rel="noopener">{{ firma.texto }}</a>
+            <a [href]="firma.url" target="_blank" rel="noopener">{{ firma.texto | tr }}</a>
           } @else {
-            {{ firma.texto }}
+            {{ firma.texto | tr }}
           }
         </p>
       }
@@ -86,12 +87,11 @@
     <!-- Barra del pedido en curso -->
     @if (carrito.unidades() > 0 && pagina() !== '/pedir') {
       <a class="barra-pedido" [routerLink]="actual.enlace('pedir')">
-        <span>Tu {{ actual.textos().solicitud_singular }}: {{ carrito.unidades() }}
-          {{ carrito.unidades() === 1 ? actual.textos().item_singular : actual.textos().item_plural }}</span>
-        <strong>Continuar →</strong>
+        <span>{{ (carrito.unidades() === 1 ? 'Tu pedido: 1 producto' : 'Tu pedido: {n} productos') | tr: { n: carrito.unidades() } }}</span>
+        <strong>{{ 'Continuar →' | tr }}</strong>
       </a>
     } @else if (enlaceWhatsapp() && pagina() !== '/pedir') {
-      <a class="flotante-whatsapp" [href]="enlaceWhatsapp()" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+      <a class="flotante-whatsapp" [href]="enlaceWhatsapp()" target="_blank" rel="noopener" [attr.aria-label]="'Escribir por WhatsApp' | tr">
         <svg viewBox="0 0 32 32" width="30" height="30" fill="currentColor" aria-hidden="true">
           <path d="M16 3C8.8 3 3 8.7 3 15.800c0 2.500.7 4.900 2 7L3 29l6.400-2c2 1.100 4.300 1.700 6.600 1.700 7.200 0 13-5.700 13-12.800S23.200 3 16 3zm0 23.300c-2.100 0-4.100-.6-5.900-1.600l-.4-.3-3.800 1.200 1.200-3.700-.3-.4a10.300 10.300 0 01-1.600-5.600C5.200 10 10 5.300 16 5.300S26.800 10 26.800 15.800 22 26.300 16 26.300zm5.900-7.800c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7 0a8.700 8.700 0 01-4.300-3.800c-.3-.6.3-.5.9-1.700.1-.2 0-.4 0-.5l-1-2.400c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4a3.400 3.400 0 00-1 2.500c0 1.500 1 2.900 1.200 3.100s2.100 3.300 5.200 4.600c2 .8 2.700.9 3.700.7.600-.1 1.900-.8 2.100-1.500s.3-1.400.2-1.500-.2-.2-.5-.3z"/>
         </svg>

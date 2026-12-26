@@ -1,0 +1,36 @@
+<div class="cabecera">
+  <h1>{{ 'Idioma' | tr }}</h1>
+</div>
+
+<section class="seccion">
+  <p class="seccion__ayuda">{{ 'Tocá uno y cambia todo al instante: este panel, la página que ven tus clientes y el mensaje de WhatsApp.' | tr }}</p>
+  <div class="idiomas" role="group" [attr.aria-label]="'Idioma' | tr">
+    @for (i of idiomas; track i.id) {
+      <button type="button" class="idioma" [class.idioma--activo]="elegido() === i.id" [attr.aria-pressed]="elegido() === i.id"
+              [attr.lang]="i.id" [disabled]="guardando()" (click)="elegir(i.id)">
+        <span>{{ i.nombre }}</span>
+        <span aria-hidden="true">{{ elegido() === i.id ? '✓' : '' }}</span>
+      </button>
+    }
+  </div>
+  <p class="campo__ayuda">{{ 'Podés volver al español cuando quieras: no se pierde nada.' | tr }}</p>
+</section>
+
+@if (elegido() !== 'es' && (sinTraducir().length || textosSinTraducir())) {
+  <section class="seccion" data-prueba="sin-traducir">
+    <h2 class="seccion__titulo">{{ 'Quedó como lo escribiste' | tr }}</h2>
+    <p class="seccion__ayuda">{{ 'Los gustos más comunes se traducen solos. Esto lo escribiste a tu manera: si querés que se lea en el otro idioma, tocalo y cambialo.' | tr }}</p>
+    <ul class="pendientes">
+      @if (textosSinTraducir()) {
+        <li><a [routerLink]="actual.enlace('admin/negocio')">{{ 'Textos y preguntas de tu página' | tr }}</a></li>
+      }
+      @for (s of sinTraducir(); track s.id) {
+        <li><a [routerLink]="actual.enlace(s.ruta)">{{ s.nombre }}</a>
+          @if (s.falta[0] !== s.nombre) {
+            <span class="suave">“{{ s.falta.join('”, “') }}”</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

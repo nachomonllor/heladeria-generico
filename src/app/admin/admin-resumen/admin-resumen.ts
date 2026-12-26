@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Avisos } from '../../nucleo/avisos';
 import { Resumen } from '../../nucleo/modelos';
@@ -20,6 +22,7 @@ interface Barra {
  */
 @Component({
   selector: 'app-admin-resumen',
+  imports: [TrPipe],
   templateUrl: './admin-resumen.html',
   styleUrl: './admin-resumen.scss',
 })
@@ -34,7 +37,6 @@ export class AdminResumen {
   protected readonly cargando = signal(true);
 
   protected readonly cantidad = formatearCantidad;
-  protected readonly mayuscula = mayuscula;
 
   protected readonly barrasVisitas = computed(() => this.barras(this.datos()?.visitas_por_dia ?? []));
   protected readonly barrasPedidos = computed(() => this.barras(this.datos()?.pedidos_por_dia ?? []));
@@ -85,35 +87,33 @@ export class AdminResumen {
   /** '/catalogo' -> 'Productos', '/' -> 'Inicio'... */
   private nombrePagina(ruta: string): string {
     const t = this.actual.textos();
-    const nombres: Record<string, string> = { '/': 'Inicio', '/catalogo': t.menu_items, '/pedir': t.menu_formulario, '/contacto': 'Contacto' };
+    const nombres: Record<string, string> = { '/': tr('Inicio'), '/catalogo': t.menu_items, '/pedir': t.menu_formulario, '/contacto': tr('Contacto') };
     return nombres[ruta] ?? ruta;
   }
 
   /** Texto del resumen, pensado para pegar en WhatsApp. */
   protected textoResumen(): string {
     const d = this.datos();
-    const n = this.actual.negocio();
-    const t = this.actual.textos();
-    if (!d || !n) return '';
+    if (!d || !this.actual.negocio()) return '';
     const lista = (items: { nombre: string; cantidad: number }[]) =>
-      items.length ? items.slice(0, 5).map((i) => `${i.nombre} (${formatearCantidad(i.cantidad)})`).join(', ') : 'sin datos';
+      items.length ? items.slice(0, 5).map((i) => `${tr(i.nombre)} (${formatearCantidad(i.cantidad)})`).join(', ') : tr('sin datos');
     return [
-      `*Resumen de ${n.nombre}*`,
-      `Últimos ${d.dias} días (del ${formatearDia(d.desde, true)} al ${formatearDia(d.hasta, true)})`,
+      `*${tr('Resumen de {x}', { x: this.actual.nombre() })}*`,
+      tr('Últimos {n} días (del {desde} al {hasta})', { n: d.dias, desde: formatearDia(d.desde, true), hasta: formatearDia(d.hasta, true) }),
       '',
-      `Visitas: ${d.visitas_total} (${d.visitas_celular} desde el celular)`,
-      `De dónde llegan: ${lista(this.origenes())}`,
-      `Páginas más vistas: ${lista(this.paginas())}`,
+      tr('Visitas: {n} ({c} desde el celular)', { n: d.visitas_total, c: d.visitas_celular }),
+      `${tr('De dónde llegan')}: ${lista(this.origenes())}`,
+      `${tr('Páginas más vistas')}: ${lista(this.paginas())}`,
       '',
-      `${mayuscula(t.solicitud_plural)}: ${d.pedidos_total} (${d.pedidos_pendientes} pendientes)`,
-      `Gustos más pedidos: ${lista(this.gustosMasPedidos())}`,
-      `Lo más pedido: ${lista(this.masPedidos())}`,
-      `De cada 100 visitas, ${formatearCantidad(d.tasa)} terminaron en ${t.solicitud_singular}.`,
+      tr('Pedidos: {n} ({c} pendientes)', { n: d.pedidos_total, c: d.pedidos_pendientes }),
+      `${tr('Gustos más pedidos')}: ${lista(this.gustosMasPedidos())}`,
+      `${tr('Lo más pedido')}: ${lista(this.masPedidos())}`,
+      tr('De cada 100 visitas, {n} terminaron en pedido.', { n: formatearCantidad(d.tasa) }),
     ].join('\n');
   }
 
   async copiar(): Promise<void> {
-    if (await copiarTexto(this.textoResumen())) this.avisos.bien('Resumen copiado. Pegalo en WhatsApp.');
-    else this.avisos.error(null, 'No se pudo copiar. Probá de nuevo.');
+    if (await copiarTexto(this.textoResumen())) this.avisos.bien(tr('Resumen copiado. Pegalo en WhatsApp.'));
+    else this.avisos.error(null, tr('No se pudo copiar. Probá de nuevo.'));
   }
 }

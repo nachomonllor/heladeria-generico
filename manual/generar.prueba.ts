@@ -3,12 +3,57 @@
  * Los pasos salen de src/app/admin/admin-ayuda/temas.ts, igual que la Ayuda:
  * si cambia el panel o un texto, se corre de nuevo y queda al día.
  * Los datos de las capturas son inventados (Supabase simulado).
+ * Hay uno por idioma: manual.pdf (español), manual-en.pdf, manual-fr.pdf y manual-pt.pdf.
  */
 import { Locator, Page, expect, test } from '@playwright/test';
-import { TEMAS, Tema } from '../src/app/admin/admin-ayuda/temas';
+import { AYUDA_EN_ESPANOL, armarAyuda } from '../src/app/admin/admin-ayuda/ayuda';
+import { Tema } from '../src/app/admin/admin-ayuda/temas';
+import ayudaEn from '../src/app/admin/admin-ayuda/traducciones/en';
+import ayudaFr from '../src/app/admin/admin-ayuda/traducciones/fr';
+import ayudaPt from '../src/app/admin/admin-ayuda/traducciones/pt';
+import en from '../src/app/idiomas/en';
+import fr from '../src/app/idiomas/fr';
+import pt from '../src/app/idiomas/pt';
 import { ingresar, irA, preparar } from '../pruebas/ayudas';
 
-const tema = (id: string): Tema => TEMAS.find((t) => t.id === id)!;
+/** Lo que solo aparece en el manual. */
+const TEXTOS = {
+  es: {
+    titulo: 'Manual de tu página', intro: 'Un tema por hoja. Los círculos rojos de las imágenes tienen el número del paso. Tocá un tema para ir directo.',
+    volver: 'Volver al índice', trabas: 'Si te trabás', pregunta: 'se me termino el limon',
+    ayuda: 'En el panel, tocá el botón <b>?</b> de arriba. Escribí tu pregunta como te salga y te muestra los pasos.',
+    calma: '${m.calma}',
+    contacto: '${m.contacto}',
+  },
+  en: {
+    titulo: 'Your page: the manual', intro: 'One topic per page. The red circles in the pictures show the step number. Tap a topic to go straight to it.',
+    volver: 'Back to contents', trabas: 'If you get stuck', pregunta: 'i ran out of lemon',
+    ayuda: 'In the panel, tap the <b>?</b> button at the top. Type your question in your own words and it shows you the steps.',
+    calma: 'Nothing you delete is lost: it stays in the trash, and every change keeps the previous version. Feel free to try things.',
+    contacto: 'If something isn’t working, write to Ignacio Monllor:',
+  },
+  fr: {
+    titulo: 'Le manuel de votre page', intro: 'Un sujet par page. Les cercles rouges des images portent le numéro de l’étape. Touchez un sujet pour y aller directement.',
+    volver: 'Retour au sommaire', trabas: 'Si vous êtes bloqué', pregunta: 'je n’ai plus de citron',
+    ayuda: 'Dans le panneau, touchez le bouton <b>?</b> en haut. Posez votre question avec vos mots et les étapes s’affichent.',
+    calma: 'Rien de ce que vous supprimez n’est perdu : tout reste dans la corbeille, et chaque changement garde la version précédente. Essayez sans crainte.',
+    contacto: 'Si quelque chose ne marche pas, écrivez à Ignacio Monllor :',
+  },
+  pt: {
+    titulo: 'Manual da sua página', intro: 'Um tema por folha. Os círculos vermelhos mostram o número do passo. Toque em um tema.',
+    volver: 'Voltar ao índice', trabas: 'Se você travar', pregunta: 'acabou o limão',
+    ayuda: 'No painel, toque no botão <b>?</b> em cima. Escreva sua pergunta do seu jeito e ele mostra os passos.',
+    calma: 'Nada do que você apaga se perde: fica na lixeira, e cada mudança guarda a versão anterior. Pode testar tranquilo.',
+    contacto: 'Se algo não funcionar, escreva para Ignacio Monllor:',
+  },
+};
+
+const IDIOMAS = {
+  es: { textos: {} as Record<string, string>, temas: AYUDA_EN_ESPANOL.temas },
+  en: { textos: en.textos, temas: armarAyuda(ayudaEn).temas },
+  fr: { textos: fr.textos, temas: armarAyuda(ayudaFr).temas },
+  pt: { textos: pt.textos, temas: armarAyuda(ayudaPt).temas },
+};
 
 /** Círculos rojos con el número del paso, sobre lo que hay que tocar. */
 async function marcar(marcas: [number, Locator][]): Promise<void> {
@@ -46,19 +91,24 @@ const ayerALas = (hora: string) => {
 
 const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-const VOLVER = '<a class="volver" href="#indice">↑ Volver al índice</a>';
-
-function pagina(t: Tema, imagen: string, numero: number): string {
+function pagina(t: Tema, imagen: string, numero: number, volver: string): string {
   return `<section class="hoja" id="tema-${numero}"><h2><span>${numero}</span>${escapar(t.titulo)}</h2>
     <ol>${t.pasos.map((p) => `<li>${escapar(p)}</li>`).join('')}</ol>
     ${t.nota ? `<p class="nota">${escapar(t.nota)}</p>` : ''}
-    ${imagen ? `<div class="marco"><img src="${imagen}"></div>` : ''}${VOLVER}</section>`;
+    ${imagen ? `<div class="marco"><img src="${imagen}"></div>` : ''}${volver}</section>`;
 }
 
-test('manual en PDF', async ({ page, browser }) => {
+for (const idioma of ['es', 'en', 'fr', 'pt'] as const) test(`manual en PDF (${idioma})`, async ({ page, browser }) => {
+  const { textos, temas } = IDIOMAS[idioma];
+  const m = TEXTOS[idioma];
+  /** El texto como se ve en pantalla en este idioma. */
+  const L = (es: string) => textos[es] ?? es;
+  const tema = (id: string): Tema => temas.find((t) => t.id === id)!;
+  const volver = `<a class="volver" href="#indice">↑ ${m.volver}</a>`;
   const sim = await preparar(page);
   const n = sim.negocio('heladeria');
-  n.nombre = 'Tu Heladería';
+  n.idioma = idioma;
+  n.nombre = L('Tu Heladería (demo)').replace(/ \(.*/, '');
   // Fuera del panel la barra de abajo y el menú fijo taparían las capturas largas.
   const quieto = () => page.addStyleTag({ content: '.menu,.guardar{position:static!important}.cartel{display:none!important}' });
   const [, medio, kilo] = sim.itemsDe('heladeria', 'tamano');
@@ -76,14 +126,14 @@ test('manual en PDF', async ({ page, browser }) => {
   }
 
   const hojas: [string, string][] = [];
-  const menu = (nombre: string) => page.locator('nav.menu').getByRole('link', { name: nombre, exact: true });
+  const menu = (nombre: string) => page.locator('nav.menu').getByRole('link', { name: L(nombre), exact: true });
   const barra = page.locator('.barra');
 
   // Entrar
   await page.goto('/admin/ingresar');
   await quieto();
   const caja = page.locator('.ingreso__caja');
-  hojas.push(['entrar', await captura(page, caja, caja, [[2, page.locator('#email')], [3, page.getByRole('button', { name: 'Entrar' })]])]);
+  hojas.push(['entrar', await captura(page, caja, caja, [[2, page.locator('#email')], [3, page.getByRole('button', { name: L('Entrar') })]])]);
 
   await ingresar(page, sim, 'heladeria');
   await quieto();
@@ -95,17 +145,17 @@ test('manual en PDF', async ({ page, browser }) => {
   hojas.push(['estado-pedido', await captura(page, pedido, pedido, [[2, pedido.locator('select')]])]);
 
   // Gustos
-  await irA(page, 'Gustos');
+  await irA(page, L('Gustos'));
   const fila = page.locator('li.fila').first();
   await expect(fila).toBeVisible();
-  const boton = (nombre: string) => fila.getByText(nombre, { exact: true });
-  hojas.push(['agotado', await captura(page, barra, fila, [[1, menu('Gustos')], [2, boton('Se terminó')], [3, boton('Hasta ½ kg')], [4, boton('Hay')]])]);
+  const boton = (nombre: string) => fila.getByText(L(nombre), { exact: true });
+  hojas.push(['agotado', await captura(page, barra, fila, [[1, menu('Gustos')], [2, boton('Se terminó')], [3, fila.locator('.stock__boton', { hasText: '½ kg' })], [4, boton('Hay')]])]);
   await boton('Más opciones').click();
   const borrar = await captura(page, page.locator('.pastillas').first(), fila, [[2, boton('Borrar')], [3, page.locator('.pastillas .chip').nth(1)]]);
   const foto = await captura(page, fila, fila, [[2, fila.locator('label.boton')]]);
-  await page.getByRole('link', { name: /Agregar gusto/ }).click();
-  await page.locator('#nombre').fill('Pistacho');
-  await page.locator('#categoria').fill('Cremas');
+  await page.locator('a[href$="/gustos/nuevo"]').first().click();
+  await page.locator('#nombre').fill(L('Pistacho'));
+  await page.locator('#categoria').fill(L('Cremas'));
   await page.locator('h1').click();
   // Se achica la descripción para que entren todos los campos en una captura.
   await page.addStyleTag({ content: '#descripcion{min-height:0!important;height:52px!important}.campo__ayuda{display:none!important}' });
@@ -113,8 +163,8 @@ test('manual en PDF', async ({ page, browser }) => {
   hojas.push(['foto', foto], ['borrar', borrar]);
 
   // Tamaños
-  await irA(page, 'Tamaños');
-  await page.locator('li.fila').nth(1).getByText('Editar', { exact: true }).click();
+  await irA(page, L('Tamaños'));
+  await page.locator('li.fila').nth(1).getByText(L('Editar'), { exact: true }).click();
   await expect(page.locator('#precio')).toBeVisible();
   hojas.push(['precio', await captura(page, page.locator('#nombre').locator('..'), page.locator('#precio').locator('..'), [[3, page.locator('#precio')]])]);
   hojas.push(['tamanos', await captura(page, page.locator('#precio').locator('..'), page.locator('#max-gustos').locator('..'), [[3, page.locator('#gramos')], [3, page.locator('#max-gustos')]])]);
@@ -123,29 +173,29 @@ test('manual en PDF', async ({ page, browser }) => {
   await page.goto('/admin');
   if (await page.locator('#email').isVisible().catch(() => false)) await ingresar(page, sim, 'heladeria');
   await quieto();
-  await irA(page, 'Mi negocio');
-  const bloque = (titulo: string) => page.locator('section.seccion').filter({ has: page.getByRole('heading', { name: titulo, exact: true }) });
+  await irA(page, L('Mi negocio'));
+  const bloque = (titulo: string) => page.locator('section.seccion').filter({ has: page.getByRole('heading', { name: L(titulo), exact: true }) });
   await expect(bloque('Horarios')).toBeVisible();
   hojas.push(['horarios', await captura(page, bloque('Horarios'), bloque('Horarios'), [[2, bloque('Horarios').locator('.entrada').first()]])]);
   hojas.push(['whatsapp', await captura(page, bloque('Datos y contacto'), page.locator('#whatsapp').locator('..'), [[2, page.locator('#whatsapp')]])]);
   hojas.push(['portada', await captura(page, bloque('Foto grande del inicio'), bloque('Foto grande del inicio'), [[2, bloque('Foto grande del inicio').locator('label.boton')]])]);
 
   // Resumen y respaldo
-  await irA(page, 'Resumen');
+  await irA(page, L('Resumen'));
   await expect(page.locator('[data-prueba="numeros"]')).toBeVisible();
-  hojas.push(['resumen', await captura(page, page.locator('.cabecera'), page.locator('[data-prueba="numeros"]'), [[2, page.locator('.pastillas .chip').first()], [4, page.getByRole('button', { name: 'Copiar resumen' })]])]);
-  await irA(page, 'Ajustes');
+  hojas.push(['resumen', await captura(page, page.locator('.cabecera'), page.locator('[data-prueba="numeros"]'), [[2, page.locator('.pastillas .chip').first()], [4, page.getByRole('button', { name: L('Copiar resumen') })]])]);
+  await irA(page, L('Ajustes'));
   const respaldo = bloque('Respaldo');
   hojas.push(['respaldo', await captura(page, respaldo, respaldo, [[2, page.locator('[data-prueba="descargar-respaldo"]')]])]);
 
   // Ayuda
-  await irA(page, 'Ayuda');
-  await page.getByLabel('Tu pregunta').fill('se me termino el limon');
-  await page.getByRole('button', { name: 'Preguntar' }).click();
+  await irA(page, L('Ayuda'));
+  await page.getByLabel(L('Tu pregunta')).fill(m.pregunta);
+  await page.getByRole('button', { name: L('Preguntar') }).click();
   await page.waitForTimeout(200);
   const ayuda = await captura(page, page.locator('.globo'), page.locator('[data-prueba="respuesta"]'), []);
 
-  const html = `<!doctype html><html lang="es"><meta charset="utf-8"><title>Manual de tu página</title><style>
+  const html = `<!doctype html><html lang="${idioma}"><meta charset="utf-8"><title>${m.titulo}</title><style>
     @page { size: 110mm 195mm; margin: 0 }
     * { box-sizing: border-box; margin: 0 }
     body { font: 12.5pt/1.42 Inter, Arial, sans-serif; color: #1d1b20 }
@@ -158,22 +208,22 @@ test('manual en PDF', async ({ page, browser }) => {
     .marco { flex: 0 1 auto; min-height: 0; margin: auto 0; display: flex; justify-content: center }
     .marco img { max-width: 100%; max-height: 100%; object-fit: contain; border: .3mm solid #b9b9c0; border-radius: 3mm }
     .indice { list-style: none; padding: 0; display: grid; gap: 0 } .indice li { border-bottom: .2mm solid #ccc; font-size: 11.5pt; line-height: 1.3 }
-    .indice a { display: flex; gap: 3mm; padding: 1.1mm 0; color: #1d4fbf; text-decoration: none } .indice b { color: #1d1b20 }
+    .indice a { display: flex; gap: 3mm; padding: ${idioma === 'pt' ? '.6mm' : '1mm'} 0; color: #1d4fbf; text-decoration: none } .indice b { color: #1d1b20 }
     .volver { margin-top: auto; align-self: center; font-size: 10.5pt; color: #1d4fbf; text-decoration: none }
     .indice b { min-width: 7mm }
   </style>
-  <section class="hoja" id="indice"><h1>Manual de tu página</h1><p>Un tema por hoja. Los círculos rojos de las imágenes tienen el número del paso. Tocá un tema para ir directo.</p>
-    <ul class="indice">${hojas.map(([id], i) => `<li><a href="#tema-${i + 1}"><b>${i + 1}</b><span>${escapar(tema(id).titulo)}</span></a></li>`).join('')}<li><a href="#tema-${hojas.length + 1}"><b>${hojas.length + 1}</b><span>Si te trabás</span></a></li></ul></section>
-  ${hojas.map(([id, imagen], i) => pagina(tema(id), imagen, i + 1)).join('')}
-  <section class="hoja" id="tema-${hojas.length + 1}"><h2><span>${hojas.length + 1}</span>Si te trabás</h2>
-    <p>En el panel, tocá el botón <b>?</b> de arriba. Escribí tu pregunta como te salga y te muestra los pasos.</p>
+  <section class="hoja" id="indice"><h1>${m.titulo}</h1><p>${m.intro}</p>
+    <ul class="indice">${hojas.map(([id], i) => `<li><a href="#tema-${i + 1}"><b>${i + 1}</b><span>${escapar(tema(id).titulo)}</span></a></li>`).join('')}<li><a href="#tema-${hojas.length + 1}"><b>${hojas.length + 1}</b><span>${m.trabas}</span></a></li></ul></section>
+  ${hojas.map(([id, imagen], i) => pagina(tema(id), imagen, i + 1, volver)).join('')}
+  <section class="hoja" id="tema-${hojas.length + 1}"><h2><span>${hojas.length + 1}</span>${m.trabas}</h2>
+    <p>${m.ayuda}</p>
     <div class="marco"><img src="${ayuda}"></div>
-    <p class="nota">Nada de lo que borrás se pierde: queda en la papelera, y cada cambio guarda la versión anterior. Podés probar tranquilo.</p>
-    <p>Si algo no funciona, escribile a Ignacio Monllor: <a href="https://landing-monllor.web.app">landing-monllor.web.app</a></p>${VOLVER}</section></html>`;
+    <p class="nota">${m.calma}</p>
+    <p>${m.contacto} <a href="https://landing-monllor.web.app">landing-monllor.web.app</a></p>${volver}</section></html>`;
 
   const hoja = await (await browser.newContext()).newPage();
   await hoja.setContent(html, { waitUntil: 'load' });
   const cortadas = await hoja.evaluate(() => [...document.querySelectorAll('.hoja')].filter((h) => h.scrollHeight > h.clientHeight + 1).map((h) => h.querySelector('h1,h2')!.textContent));
   expect(cortadas, 'hojas donde no entra el contenido').toEqual([]);
-  await hoja.pdf({ path: 'public/manual.pdf', preferCSSPageSize: true, printBackground: true, tagged: true });
+  await hoja.pdf({ path: idioma === 'es' ? 'public/manual.pdf' : `public/manual-${idioma}.pdf`, preferCSSPageSize: true, printBackground: true, tagged: true });
 });

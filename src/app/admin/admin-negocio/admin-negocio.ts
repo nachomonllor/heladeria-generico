@@ -1,3 +1,5 @@
+import { TrHorarioPipe, TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Figura } from '../../compartido/figura/figura';
@@ -39,7 +41,7 @@ const MONEDAS = [
  */
 @Component({
   selector: 'app-admin-negocio',
-  imports: [FormsModule, Figura, LogoNegocio],
+  imports: [TrPipe, TrHorarioPipe, FormsModule, Figura, LogoNegocio],
   templateUrl: './admin-negocio.html',
   styleUrl: './admin-negocio.scss',
 })
@@ -77,12 +79,15 @@ export class AdminNegocio {
   protected readonly momento = formatearMomento;
 
   /** Textos por defecto del rubro: se muestran como sugerencia en cada campo. */
-  protected readonly sugeridos = computed(() => juntarTextos(this.actual.modulo()?.textos ?? {}, this.actual.rubro()?.textos ?? {}));
+  protected readonly sugeridos = computed(() => {
+    const juntos = juntarTextos(this.actual.modulo()?.textos ?? {}, this.actual.rubro()?.textos ?? {});
+    return Object.fromEntries(Object.entries(juntos).map(([clave, texto]) => [clave, tr(texto)])) as unknown as Textos;
+  });
 
   /** Cómo va a quedar el ícono de la pestaña con lo elegido hasta ahora. */
   protected readonly vistaFavicon = computed(() =>
     direccionFavicon({
-      nombre: this.nombre() || 'Negocio',
+      nombre: this.nombre() || tr('Negocio'),
       color_primario: this.actual.negocio()?.color_primario ?? '#c8372d',
       usar_iniciales: this.usarIniciales(),
       logo_url: this.logoUrl(),
@@ -170,9 +175,9 @@ export class AdminNegocio {
     try {
       const lista = await achicarImagen(archivo);
       this.portadaUrl.set(await this.repo.subirImagen(n.id, lista.blob, 'portada'));
-      this.avisos.bien('Foto lista. No te olvides de tocar “Guardar”.');
+      this.avisos.bien(tr('Foto lista. No te olvides de tocar “Guardar”.'));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo subir la foto.');
+      this.avisos.error(e, tr('No se pudo subir la foto.'));
     } finally {
       this.subiendoPortada.set(false);
     }
@@ -191,9 +196,9 @@ export class AdminNegocio {
       const lista = await achicarImagen(archivo, 512);
       this.logoUrl.set(await this.repo.subirImagen(n.id, lista.blob, 'logo'));
       this.usarIniciales.set(false);
-      this.avisos.bien('Logo listo. No te olvides de tocar “Guardar”.');
+      this.avisos.bien(tr('Logo listo. No te olvides de tocar “Guardar”.'));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo subir el logo.');
+      this.avisos.error(e, tr('No se pudo subir el logo.'));
     } finally {
       this.subiendo.set(false);
     }
@@ -210,9 +215,9 @@ export class AdminNegocio {
     this.subiendoFavicon.set(true);
     try {
       this.faviconUrl.set(await this.repo.subirImagen(n.id, await prepararFavicon(archivo), 'favicon'));
-      this.avisos.bien('Ícono listo. No te olvides de tocar “Guardar”.');
+      this.avisos.bien(tr('Ícono listo. No te olvides de tocar “Guardar”.'));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo subir el ícono.');
+      this.avisos.error(e, tr('No se pudo subir el ícono.'));
     } finally {
       this.subiendoFavicon.set(false);
     }
@@ -224,7 +229,7 @@ export class AdminNegocio {
     const n = this.actual.negocio();
     if (!n || this.guardando()) return;
     if (!this.nombre().trim()) {
-      this.avisos.error(null, 'El negocio tiene que tener un nombre.');
+      this.avisos.error(null, tr('El negocio tiene que tener un nombre.'));
       return;
     }
     const textos: Partial<Textos> = {};
@@ -259,7 +264,7 @@ export class AdminNegocio {
       this.actual.aplicar(cambios);
       this.whatsapp.set(cambios.whatsapp ?? '');
       await this.cargarVersiones();
-      this.avisos.bien('Cambios guardados. Ya se ven en tu página.');
+      this.avisos.bien(tr('Cambios guardados. Ya se ven en tu página.'));
     } catch (e) {
       this.avisos.error(e);
     } finally {
@@ -275,7 +280,7 @@ export class AdminNegocio {
       const completo = await this.actual.cargar(n.slug, true);
       if (completo) this.llenar(completo.negocio);
       await this.cargarVersiones();
-      this.avisos.bien('Listo: se volvió a esa versión.');
+      this.avisos.bien(tr('Listo: se volvió a esa versión.'));
     } catch (e) {
       this.avisos.error(e);
     }

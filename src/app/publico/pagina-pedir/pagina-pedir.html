@@ -8,14 +8,14 @@
       <!-- Confirmación: ya quedó guardado -->
       <div class="tarjeta pedir__listo" data-prueba="confirmacion">
         <div class="pedir__tilde" aria-hidden="true">✓</div>
-        <h1>¡Listo! Recibimos tu {{ t.solicitud_singular }}</h1>
+        <h1>{{ '¡Listo! Recibimos tu pedido' | tr }}</h1>
         <p class="suave">
-          Ya quedó registrado. @if (listo.whatsapp) { Se abrió WhatsApp con el mensaje armado: solo falta que toques “Enviar”. }
+          {{ 'Ya quedó registrado.' | tr }} @if (listo.whatsapp) { {{ 'Se abrió WhatsApp con el mensaje armado: solo falta que toques “Enviar”.' | tr }} }
         </p>
         @if (listo.whatsapp) {
-          <a class="boton boton--whatsapp" [href]="listo.whatsapp" target="_blank" rel="noopener">Abrir WhatsApp</a>
+          <a class="boton boton--whatsapp" [href]="listo.whatsapp" target="_blank" rel="noopener">{{ 'Abrir WhatsApp' | tr }}</a>
         }
-        <a class="boton boton--borde" [routerLink]="actual.enlace()">Volver al inicio</a>
+        <a class="boton boton--borde" [routerLink]="actual.enlace()">{{ 'Volver al inicio' | tr }}</a>
       </div>
     } @else {
       <header class="pedir__cabeza">
@@ -28,11 +28,11 @@
       <form class="pedir__formulario" (ngSubmit)="enviar()" novalidate>
         <!-- 1. Qué quiere -->
           <fieldset class="tarjeta pedir__grupo">
-            <legend>Tu {{ t.solicitud_singular }}</legend>
+            <legend>{{ 'Tu pedido' | tr }}</legend>
             @for (p of potes(); track p.pote.clave) {
               <div class="renglon" data-prueba="pote">
                 <div class="renglon__texto">
-                  <strong>{{ p.pote.tamano }}</strong>
+                  <strong>{{ p.pote.tamano | tr }}</strong>
                   <span>{{ p.gustos }}</span>
                   @if (p.problema) {
                     <span class="renglon__problema">{{ p.problema }}</span>
@@ -40,43 +40,43 @@
                     <span class="suave">{{ p.tamano!.precio | precio: n.moneda }}</span>
                   }
                 </div>
-                <div class="contador" role="group" [attr.aria-label]="'Cantidad de ' + p.pote.tamano + ' de ' + p.gustos">
-                  <button type="button" class="contador__boton" (click)="carrito.sumarPote(p.pote.clave, -1)" aria-label="Quitar pote">−</button>
+                <div class="contador" role="group" [attr.aria-label]="'Cantidad de {x}' | tr: { x: (p.pote.tamano | tr) + ' (' + p.gustos + ')' }">
+                  <button type="button" class="contador__boton" (click)="carrito.sumarPote(p.pote.clave, -1)" [attr.aria-label]="'Quitar pote' | tr">−</button>
                   <span class="contador__numero">{{ p.pote.cantidad }}</span>
-                  <button type="button" class="contador__boton" [disabled]="!!p.problema" (click)="carrito.sumarPote(p.pote.clave, 1)" aria-label="Agregar pote">+</button>
+                  <button type="button" class="contador__boton" [disabled]="!!p.problema" (click)="carrito.sumarPote(p.pote.clave, 1)" [attr.aria-label]="'Agregar pote' | tr">+</button>
                 </div>
               </div>
             }
             @if (actual.gustos().length && actual.tamanos().length) {
               <a class="boton boton--borde boton--chico pedir__armar" [routerLink]="actual.enlace('catalogo')">
-                {{ potes().length ? '+ Armar otro helado' : '+ Armar un helado' }}
+                {{ (potes().length ? '+ Armar otro helado' : '+ Armar un helado') | tr }}
               </a>
             }
             @for (item of actual.productos(); track item.id) {
               <div class="renglon">
                 <div class="renglon__texto">
-                  <strong>{{ item.nombre }}</strong>
+                  <strong>{{ item.nombre | tr }}</strong>
                   @if (n.mostrar_precios && item.precio !== null) {
-                    <span class="suave">{{ item.precio | precio: n.moneda }} @if (item.unidad) { · {{ item.unidad }} }</span>
+                    <span class="suave">{{ item.precio | precio: n.moneda }} @if (item.unidad) { · {{ item.unidad | tr }} }</span>
                   }
                 </div>
-                <div class="contador" role="group" [attr.aria-label]="'Cantidad de ' + item.nombre">
+                <div class="contador" role="group" [attr.aria-label]="'Cantidad de {x}' | tr: { x: item.nombre | tr }">
                   <button type="button" class="contador__boton" (click)="carrito.sumar(item.id, -1)"
-                          [disabled]="!carrito.cantidad(item.id)" aria-label="Quitar uno">−</button>
+                          [disabled]="!carrito.cantidad(item.id)" [attr.aria-label]="'Quitar uno' | tr">−</button>
                   <span class="contador__numero">{{ carrito.cantidad(item.id) }}</span>
-                  <button type="button" class="contador__boton" (click)="carrito.sumar(item.id, 1)" aria-label="Agregar uno">+</button>
+                  <button type="button" class="contador__boton" (click)="carrito.sumar(item.id, 1)" [attr.aria-label]="'Agregar uno' | tr">+</button>
                 </div>
               </div>
             }
             @if (total() !== null && renglones().length) {
-              <p class="pedir__total">Total estimado: <strong>{{ total() | precio: n.moneda }}</strong></p>
+              <p class="pedir__total">{{ 'Total estimado:' | tr }} <strong>{{ total() | precio: n.moneda }}</strong></p>
             }
           </fieldset>
 
         <!-- 2. Cuándo y cómo -->
         @if (c.pide_fecha || c.pide_hora || c.pide_entrega) {
           <fieldset class="tarjeta pedir__grupo">
-            <legend>Detalles</legend>
+            <legend>{{ 'Detalles' | tr }}</legend>
             <div class="fila">
               @if (c.pide_fecha) {
                 <div class="campo">
@@ -93,22 +93,22 @@
             </div>
             @if (c.pide_entrega) {
               <div class="campo">
-                <span class="campo__titulo">¿Cómo lo recibís?</span>
+                <span class="campo__titulo">{{ '¿Cómo lo recibís?' | tr }}</span>
                 <div class="pedir__opciones">
                   <label class="chip" [class.chip--activo]="modalidad() === 'retiro'">
                     <input class="solo-lectores" type="radio" name="modalidad" value="retiro" [(ngModel)]="modalidad" />
-                    Lo retiro
+                    {{ 'Lo retiro' | tr }}
                   </label>
                   <label class="chip" [class.chip--activo]="modalidad() === 'envio'">
                     <input class="solo-lectores" type="radio" name="modalidad" value="envio" [(ngModel)]="modalidad" />
-                    Envío a domicilio
+                    {{ 'Envío a domicilio' | tr }}
                   </label>
                 </div>
               </div>
             }
             @if (c.pide_entrega && modalidad() === 'envio') {
               <div class="campo">
-                <label for="direccion">Dirección para el envío</label>
+                <label for="direccion">{{ 'Dirección para el envío' | tr }}</label>
                 <input id="direccion" class="entrada" type="text" name="direccion" maxlength="200" autocomplete="street-address"
                        [(ngModel)]="direccion" />
               </div>
@@ -118,14 +118,14 @@
 
         <!-- 3. Quién -->
         <fieldset class="tarjeta pedir__grupo">
-          <legend>Tus datos</legend>
+          <legend>{{ 'Tus datos' | tr }}</legend>
           <div class="fila">
             <div class="campo">
-              <label for="nombre">Nombre</label>
+              <label for="nombre">{{ 'Nombre' | tr }}</label>
               <input id="nombre" class="entrada" type="text" name="nombre" maxlength="120" autocomplete="name" [(ngModel)]="nombre" />
             </div>
             <div class="campo">
-              <label for="telefono">Teléfono (WhatsApp)</label>
+              <label for="telefono">{{ 'Teléfono (WhatsApp)' | tr }}</label>
               <input id="telefono" class="entrada" type="tel" name="telefono" maxlength="40" autocomplete="tel"
                      placeholder="11 2345-6789" [(ngModel)]="telefono" />
             </div>
@@ -138,7 +138,7 @@
 
         @if (intento() && faltantes().length) {
           <div class="nota nota--alerta" role="alert" data-prueba="faltantes">
-            <strong>Falta completar:</strong>
+            <strong>{{ 'Falta completar:' | tr }}</strong>
             <ul class="pedir__faltantes">
               @for (f of faltantes(); track f) {
                 <li>{{ f }}</li>
@@ -151,11 +151,11 @@
         }
 
         <button type="submit" class="boton boton--primario boton--ancho pedir__enviar" [disabled]="enviando()">
-          {{ enviando() ? 'Enviando…' : t.boton_formulario }}
+          {{ (enviando() ? 'Enviando…' : t.boton_formulario) | tr }}
         </button>
-        <p class="suave pedir__aclaracion">Tus datos los usa {{ n.nombre }} solo para este {{ t.solicitud_singular }}.</p>
+        <p class="suave pedir__aclaracion">{{ 'Tus datos los usa {x} solo para este pedido.' | tr: { x: actual.nombre() } }}</p>
         @if (n.whatsapp) {
-          <p class="suave pedir__aclaracion">Al enviar se guarda tu {{ t.solicitud_singular }} y se abre WhatsApp con el mensaje listo.</p>
+          <p class="suave pedir__aclaracion">{{ 'Al enviar se guarda tu pedido y se abre WhatsApp con el mensaje listo.' | tr }}</p>
         }
       </form>
     }

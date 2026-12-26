@@ -1,5 +1,6 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
 import { SupabaseClient, createClient } from '@supabase/supabase-js';
+import { tr } from '../idiomas/idioma';
 import { environment } from '../../environments/environment';
 import {
   Actividad, ColumnaActividad, DatosDeEntrega, Item, Modulo, Negocio, NegocioCompleto, NuevaVisita, NuevoPedido, NuevoRegistro, Pedido, Resumen, Rubro, TableroProgramador, Usuario, Version,
@@ -24,15 +25,15 @@ export class ClienteSupabase {
 function traducir(error: { message?: string; code?: string } | null | undefined, accion: string): ErrorDeDatos {
   const texto = (error?.message ?? '').toLowerCase();
   if (error?.code === '42501' || texto.includes('row-level security') || texto.includes('permission denied')) {
-    return new ErrorDeDatos(`No tenés permiso para ${accion}. Probá cerrar sesión y volver a entrar.`);
+    return new ErrorDeDatos(tr('No tenés permiso para {x}. Probá cerrar sesión y volver a entrar.', { x: tr(accion) }));
   }
   if (texto.includes('failed to fetch') || texto.includes('network')) {
-    return new ErrorDeDatos(`No se pudo ${accion}: revisá tu conexión a internet y probá de nuevo.`);
+    return new ErrorDeDatos(tr('No se pudo {x}: revisá tu conexión a internet y probá de nuevo.', { x: tr(accion) }));
   }
   if (texto.includes('invalid login credentials')) {
-    return new ErrorDeDatos('El email o la contraseña no son correctos.');
+    return new ErrorDeDatos(tr('El email o la contraseña no son correctos.'));
   }
-  return new ErrorDeDatos(`No se pudo ${accion}. Probá de nuevo en un rato.`);
+  return new ErrorDeDatos(tr('No se pudo {x}. Probá de nuevo en un rato.', { x: tr(accion) }));
 }
 
 /** Implementación del repositorio contra Supabase (PostgREST + Storage). */

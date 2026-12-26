@@ -1,3 +1,4 @@
+import { tr } from '../idiomas/idioma';
 // Respaldo completo de un negocio en un archivo JSON (incluye la papelera).
 import { CAMPOS_EDITABLES_ITEM, CAMPOS_EDITABLES_NEGOCIO, Item, Negocio, Respaldo } from '../nucleo/modelos';
 import { Repositorio } from '../nucleo/repositorio';
@@ -27,11 +28,11 @@ export function leerRespaldo(texto: string): Respaldo {
   try {
     datos = JSON.parse(texto);
   } catch {
-    throw new Error('Ese archivo no es un respaldo válido.');
+    throw new Error(tr('Ese archivo no es un respaldo válido.'));
   }
   const r = datos as Partial<Respaldo>;
   if (r?.formato !== 'plataforma-negocios' || !r.negocio || !Array.isArray(r.items)) {
-    throw new Error('Ese archivo no es un respaldo de esta página.');
+    throw new Error(tr('Ese archivo no es un respaldo de esta página.'));
   }
   return r as Respaldo;
 }
@@ -53,7 +54,7 @@ function soloCampos<T extends object>(origen: T, campos: readonly (keyof T)[]): 
  */
 export async function restaurarRespaldo(repo: Repositorio, negocio: Negocio, respaldo: Respaldo): Promise<{ actualizados: number; creados: number }> {
   if (respaldo.negocio.id !== negocio.id) {
-    throw new Error('Ese respaldo es de otro negocio.');
+    throw new Error(tr('Ese respaldo es de otro negocio.'));
   }
   await repo.actualizarNegocio(negocio.id, soloCampos(respaldo.negocio, CAMPOS_EDITABLES_NEGOCIO));
 
@@ -66,7 +67,7 @@ export async function restaurarRespaldo(repo: Repositorio, negocio: Negocio, res
       await repo.actualizarItem(item.id, datos);
       actualizados++;
     } else {
-      await repo.crearItem({ ...datos, id: item.id, negocio_id: negocio.id, nombre: item.nombre });
+      await repo.crearItem({ ...datos, id: item.id, negocio_id: negocio.id, nombre: item.nombre, clase: item.clase });
       creados++;
     }
   }

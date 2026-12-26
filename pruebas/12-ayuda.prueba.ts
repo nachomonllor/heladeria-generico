@@ -1,10 +1,12 @@
 // AYUDA DEL PANEL: entiende preguntas escritas como sale y no inventa.
 import { expect, test } from '@playwright/test';
-import { responder } from '../src/app/admin/admin-ayuda/buscador';
+import { AYUDA_EN_ESPANOL } from '../src/app/admin/admin-ayuda/ayuda';
 import { TEMAS } from '../src/app/admin/admin-ayuda/temas';
 import { CASOS, ingresar, irA, preparar, sinDesborde } from './ayudas';
 
 /** Preguntas como las haría un dueño, con errores y todo. */
+const { responder } = AYUDA_EN_ESPANOL;
+
 const PREGUNTAS: Record<string, string[]> = {
   'precio': ['como hago pa cambiar el presio del kilo', 'quiero aumentar todo un 10%', 'tengo que subir el medio kilo a 18 mil', 'donde pongo cuanto cuesta', 'el cuarto ahora vale 9500', 'donde se tocan los precios', 'quiero remarcar los potes', 'como edito el precio de la torta', 'aumento el kilo, donde lo pongo', 'tengo que corregir un precio que puse mal', 'bajarle el precio al bombon suizo', 'los presios estan viejos'],
   'agotado': ['me quede sin limon', 'se acabo el chocolate', 'no tengo mas tramontana', 'nos quedamos sin frutilla, como hago para que no la pidan', 'queda poco dulce de leche', 'volvi a hacer sambayon, como lo pongo de nuevo', 'hoy no hay maracuya', 'no me queda mas vainilla', 'no me alcanza para un kilo', 'se termino el pistacho', 'tengo solo medio balde de menta', 'ya tengo chocolate de nuevo'],
@@ -31,6 +33,7 @@ const PREGUNTAS: Record<string, string[]> = {
   'compartir': ['ver como queda mi pagina', 'pasame el link para mandarle a los clientes', 'como la ve la gente', 'como comparto la pagina en instagram'],
   'problema': ['no me anda', 'no me deja guardar', 'quiero hablar con alguien', 'se colgo', 'me sale un cartel rojo de error', 'la pagina no carga', 'me tira error'],
   'tamanos': ['quiero vender tres cuartos', 'cuantos gustos entran en el medio kilo', 'quiero que en el cuarto entren 4 gustos', 'agregar un pote de 2 kilos', 'cambiar los pesos que vendo', 'como agrego un tamaño', 'no vendo mas cuartos', 'agregar tamaño cucurucho'],
+  'idioma': ['se puede poner en ingles', 'vienen turistas y no entienden', 'quiero la pagina en portugues', 'como vuelvo al español'],
   'orden': ['que el chocolate aparezca primero', 'quiero que el dulce de leche este arriba de todo', 'ordenar los gustos', 'quiero destacar la torta'],
   'editar': ['el nombre del gusto esta mal escrito', 'cambiar los ingredientes de la tramontana', 'agregarle a la descripcion que lleva almendras', 'cambiar el nombre a un gusto'],
   'textos': ['cambiar el eslogan', 'cambiar lo que dice arriba en letras grandes', 'cambiar el texto de presentacion'],

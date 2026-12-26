@@ -1,14 +1,14 @@
-<button #boton type="button" class="lectura__boton" aria-label="Aa: letra y contraste" aria-controls="opciones-lectura"
+<button #boton type="button" class="lectura__boton" [attr.aria-label]="'Aa: letra y contraste' | tr" aria-controls="opciones-lectura"
         [attr.aria-expanded]="abierto()" (click)="abierto.set(!abierto())">
   <span aria-hidden="true">Aa</span>
 </button>
-<div id="opciones-lectura" class="lectura__opciones" role="group" aria-label="Letra y contraste" [hidden]="!abierto()">
+<div id="opciones-lectura" class="lectura__opciones" role="group" [attr.aria-label]="'Letra y contraste' | tr" [hidden]="!abierto()">
   <label class="interruptor">
     <input type="checkbox" role="switch" [checked]="lectura.letraGrande()" (change)="lectura.cambiarLetra()">
-    Letra más grande
+    {{ 'Letra más grande' | tr }}
   </label>
   <label class="interruptor">
     <input type="checkbox" role="switch" [checked]="lectura.masContraste()" (change)="lectura.cambiarContraste()">
-    Más contraste
+    {{ 'Más contraste' | tr }}
   </label>
 </div>

@@ -1,41 +1,44 @@
 @let n = actual.negocio();
 
 <div class="cabecera">
-  <h1>{{ esNuevo ? 'Agregar ' + seccion.singular : 'Editar ' + seccion.singular }}</h1>
-  <a class="boton boton--chico boton--borde" [routerLink]="actual.enlace(seccion.ruta)">← Volver</a>
+  <h1>{{ (esNuevo ? seccion.agregar : seccion.editar) | tr }}</h1>
+  <a class="boton boton--chico boton--borde" [routerLink]="actual.enlace(seccion.ruta)">{{ '← Volver' | tr }}</a>
 </div>
 
 @if (cargando()) {
-  <div class="cargando">Cargando…</div>
+  <div class="cargando">{{ 'Cargando…' | tr }}</div>
 } @else if (n) {
   @if (enPapelera()) {
     <div class="nota nota--alerta ficha__papelera">
-      Este {{ seccion.singular }} está en la papelera: no se ve en tu página.
-      <button type="button" class="boton boton--chico boton--primario" (click)="restaurar()">Restaurar</button>
+      {{ 'Está en la papelera: no se ve en tu página.' | tr }}
+      <button type="button" class="boton boton--chico boton--primario" (click)="restaurar()">{{ 'Restaurar' | tr }}</button>
     </div>
   }
 
   <form class="seccion" (ngSubmit)="guardar()" novalidate>
     <div class="campo">
-      <label for="nombre">Nombre</label>
+      <label for="nombre">{{ 'Nombre' | tr }}</label>
       <input id="nombre" class="entrada" type="text" name="nombre" maxlength="120" [(ngModel)]="nombre" />
+      @if (nombreEnPagina()) {
+        <span class="campo__ayuda" data-prueba="nombre-traducido">{{ 'En tu página se ve como “{x}”.' | tr: { x: nombreEnPagina() } }}</span>
+      }
     </div>
 
     <div class="campo">
-      <label for="descripcion">Descripción</label>
+      <label for="descripcion">{{ 'Descripción' | tr }}</label>
       <textarea id="descripcion" class="entrada" name="descripcion" maxlength="2000" [(ngModel)]="descripcion"></textarea>
     </div>
 
     @if (seccion.clase !== 'gusto') {
       <div class="fila">
         <div class="campo">
-          <label for="precio">Precio ({{ n.moneda }})</label>
+          <label for="precio">{{ 'Precio' | tr }} ({{ n.moneda }})</label>
           <input id="precio" class="entrada" type="number" name="precio" min="0" step="any" inputmode="decimal" [(ngModel)]="precio" />
-          <span class="campo__ayuda">Dejalo vacío si es “a consultar”.</span>
+          <span class="campo__ayuda">{{ 'Dejalo vacío si es “a consultar”.' | tr }}</span>
         </div>
         <div class="campo">
-          <label for="unidad">{{ seccion.clase === 'tamano' ? 'Cómo se muestra' : 'Se vende por' }}</label>
-          <input id="unidad" class="entrada" type="text" name="unidad" maxlength="40" [placeholder]="seccion.clase === 'tamano' ? '¼ kg, ½ kg, 1 kg…' : 'unidad, caja, porción…'"
+          <label for="unidad">{{ (seccion.clase === 'tamano' ? 'Cómo se muestra' : 'Se vende por') | tr }}</label>
+          <input id="unidad" class="entrada" type="text" name="unidad" maxlength="40" [placeholder]="(seccion.clase === 'tamano' ? '¼ kg, ½ kg, 1 kg…' : 'unidad, caja, porción…') | tr"
                  [(ngModel)]="unidad" />
         </div>
       </div>
@@ -44,12 +47,12 @@
     @if (seccion.clase === 'tamano') {
       <div class="fila">
         <div class="campo">
-          <label for="gramos">Peso en gramos</label>
+          <label for="gramos">{{ 'Peso en gramos' | tr }}</label>
           <input id="gramos" class="entrada" type="number" name="gramos" min="1" max="20000" step="1" inputmode="numeric" [(ngModel)]="gramos" />
-          <span class="campo__ayuda">Medio kilo es 500. Un kilo es 1000.</span>
+          <span class="campo__ayuda">{{ 'Medio kilo es 500. Un kilo es 1000.' | tr }}</span>
         </div>
         <div class="campo">
-          <label for="max-gustos">Cuántos gustos entran</label>
+          <label for="max-gustos">{{ 'Cuántos gustos entran' | tr }}</label>
           <input id="max-gustos" class="entrada" type="number" name="max-gustos" min="1" max="12" step="1" inputmode="numeric" [(ngModel)]="maxGustos" />
         </div>
       </div>
@@ -58,59 +61,59 @@
     @if (seccion.clase !== 'tamano') {
       <div class="fila">
         <div class="campo">
-          <label for="categoria">Categoría</label>
+          <label for="categoria">{{ 'Categoría' | tr }}</label>
           <input id="categoria" class="entrada" type="text" name="categoria" maxlength="60" list="categorias-usadas" [(ngModel)]="categoria" />
           <datalist id="categorias-usadas">
             @for (cat of categorias(); track cat) {
               <option [value]="cat"></option>
             }
           </datalist>
-          <span class="campo__ayuda">Sirve para agruparlos en tu página.</span>
+          <span class="campo__ayuda">{{ 'Sirve para agruparlos en tu página.' | tr }}</span>
         </div>
       </div>
     }
 
     <!-- Foto -->
     <div class="campo">
-      <span class="campo__titulo">Foto</span>
+      <span class="campo__titulo">{{ 'Foto' | tr }}</span>
       <div class="foto">
         <div class="foto__vista">
           @if (fotoUrl()) {
-            <img [src]="fotoUrl()" alt="Foto actual" />
+            <img [src]="fotoUrl()" [attr.alt]="'Foto actual' | tr" />
           } @else {
             <app-figura [semilla]="nombre()" />
           }
         </div>
         <div class="foto__botones">
           <label class="boton boton--chico" [class.boton--primario]="!fotoUrl()">
-            {{ subiendo() ? 'Subiendo…' : fotoUrl() ? 'Cambiar foto' : 'Elegir foto' }}
+            {{ (subiendo() ? 'Subiendo…' : fotoUrl() ? 'Cambiar foto' : 'Elegir foto') | tr }}
             <input class="solo-lectores" type="file" accept="image/*" data-prueba="foto" [disabled]="subiendo()" (change)="elegirFoto($event)" />
           </label>
           @if (fotoUrl()) {
-            <button type="button" class="boton boton--chico boton--borde" (click)="fotoUrl.set(null)">Quitar foto</button>
+            <button type="button" class="boton boton--chico boton--borde" (click)="fotoUrl.set(null)">{{ 'Quitar foto' | tr }}</button>
           }
-          <span class="campo__ayuda">La foto se ve al lado del nombre. Si no ponés ninguna, se ve solo el texto.</span>
+          <span class="campo__ayuda">{{ 'La foto se ve al lado del nombre. Si no ponés ninguna, se ve solo el texto.' | tr }}</span>
         </div>
       </div>
     </div>
 
     <label class="interruptor">
       <input type="checkbox" name="activo" [(ngModel)]="activo" />
-      Se ve en mi página
+      {{ 'Se ve en mi página' | tr }}
     </label>
     @if (seccion.clase !== 'gusto') {
       <label class="interruptor">
         <input type="checkbox" name="destacado" [(ngModel)]="destacado" />
-        Destacado (aparece primero en el inicio)
+        {{ 'Destacado (aparece primero en el inicio)' | tr }}
       </label>
     }
 
     <div class="acciones ficha__acciones">
       <button type="submit" class="boton boton--primario" [disabled]="guardando() || subiendo()">
-        {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        {{ (guardando() ? 'Guardando…' : 'Guardar') | tr }}
       </button>
       @if (!esNuevo && !enPapelera()) {
-        <button type="button" class="boton boton--peligro" (click)="mandarAPapelera()">Borrar</button>
+        <button type="button" class="boton boton--peligro" (click)="mandarAPapelera()">{{ 'Borrar' | tr }}</button>
       }
     </div>
   </form>
@@ -118,22 +121,22 @@
   <!-- Versiones anteriores -->
   @if (!esNuevo) {
     <section class="seccion" data-prueba="versiones">
-      <h2 class="seccion__titulo">Versiones anteriores</h2>
-      <p class="seccion__ayuda">Cada vez que guardás un cambio, la versión de antes queda acá. Si te arrepentís, tocá “Usar esta versión”.</p>
+      <h2 class="seccion__titulo">{{ 'Versiones anteriores' | tr }}</h2>
+      <p class="seccion__ayuda">{{ 'Cada vez que guardás un cambio, la versión de antes queda acá. Si te arrepentís, tocá “Usar esta versión”.' | tr }}</p>
       <div class="versiones">
         @for (v of versiones(); track v.id) {
           <div class="version">
             <div class="version__datos">
-              <strong>{{ dato(v, 'nombre') }}@if (precioDe(v) !== null) { · {{ precioDe(v) | precio: n.moneda }} }</strong>
+              <strong>{{ dato(v, 'nombre') | tr }}@if (precioDe(v) !== null) { · {{ precioDe(v) | precio: n.moneda }} }</strong>
               @if (dato(v, 'descripcion')) {
-                <span class="suave ficha__recorte">{{ dato(v, 'descripcion') }}</span>
+                <span class="suave ficha__recorte">{{ dato(v, 'descripcion') | tr }}</span>
               }
               <span class="suave">{{ nombreAccion(v) }} · {{ momento(v.creado_en) }}</span>
             </div>
-            <button type="button" class="boton boton--chico boton--borde" (click)="usarVersion(v)">Usar esta versión</button>
+            <button type="button" class="boton boton--chico boton--borde" (click)="usarVersion(v)">{{ 'Usar esta versión' | tr }}</button>
           </div>
         } @empty {
-          <p class="suave">Todavía no hay versiones anteriores: aparecen cuando guardás un cambio.</p>
+          <p class="suave">{{ 'Todavía no hay versiones anteriores: aparecen cuando guardás un cambio.' | tr }}</p>
         }
       </div>
     </section>

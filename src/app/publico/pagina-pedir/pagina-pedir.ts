@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -20,7 +22,7 @@ import {
  */
 @Component({
   selector: 'app-pagina-pedir',
-  imports: [FormsModule, RouterLink, PrecioPipe],
+  imports: [TrPipe, FormsModule, RouterLink, PrecioPipe],
   templateUrl: './pagina-pedir.html',
   styleUrl: './pagina-pedir.scss',
 })
@@ -54,7 +56,7 @@ export class PaginaPedir {
     return this.carrito.potes().map((pote) => ({
       pote,
       tamano: items.find((i) => i.id === pote.tamanoId) ?? null,
-      gustos: pote.gustos.map((g) => g.nombre).join(', '),
+      gustos: pote.gustos.map((g) => tr(g.nombre)).join(', '),
       problema: this.carrito.problema(pote, items),
     }));
   });
@@ -77,15 +79,14 @@ export class PaginaPedir {
   /** Lo que falta completar, en palabras simples. */
   protected readonly faltantes = computed(() => {
     const c = this.actual.config();
-    const t = this.actual.textos();
     const faltan: string[] = [];
     if (!c) return faltan;
-    if (!this.renglones().length) faltan.push(this.actual.gustos().length ? 'Armá un helado o elegí un postre.' : `Elegí al menos un ${t.item_singular}.`);
+    if (!this.renglones().length) faltan.push(this.actual.gustos().length ? tr('Armá un helado o elegí un postre.') : tr('Elegí al menos un producto.'));
     for (const p of this.potes()) if (p.problema) faltan.push(p.problema);
-    if (c.pide_fecha && !this.fecha()) faltan.push('Elegí el día.');
-    if (c.pide_entrega && this.modalidad() === 'envio' && this.direccion().trim().length < 4) faltan.push('Escribí la dirección para el envío.');
-    if (this.nombre().trim().length < 2) faltan.push('Escribí tu nombre.');
-    if (soloDigitos(this.telefono()).length < 6) faltan.push('Escribí tu teléfono con el código de área.');
+    if (c.pide_fecha && !this.fecha()) faltan.push(tr('Elegí el día.'));
+    if (c.pide_entrega && this.modalidad() === 'envio' && this.direccion().trim().length < 4) faltan.push(tr('Escribí la dirección para el envío.'));
+    if (this.nombre().trim().length < 2) faltan.push(tr('Escribí tu nombre.'));
+    if (soloDigitos(this.telefono()).length < 6) faltan.push(tr('Escribí tu teléfono con el código de área.'));
     return faltan;
   });
 
@@ -135,7 +136,7 @@ export class PaginaPedir {
       await this.repo.crearPedido(pedido);
     } catch (e) {
       this.registro.anotar('pedido_fallido', e instanceof Error ? e.message : '');
-      this.error.set(e instanceof Error ? e.message : 'No se pudo enviar. Probá de nuevo.');
+      this.error.set(e instanceof Error ? e.message : tr('No se pudo enviar. Probá de nuevo.'));
       this.enviando.set(false);
       return;
     }
@@ -156,13 +157,13 @@ export class PaginaPedir {
     const moneda = this.actual.negocio()?.moneda ?? '$';
     const lineas: string[] = [t.saludo_whatsapp];
     for (const r of p.items) lineas.push(`• ${textoRenglon(r)}`);
-    if (p.total_estimado !== null && p.items.length) lineas.push(`Total estimado: ${formatearPrecio(p.total_estimado, moneda)}`);
-    if (p.fecha) lineas.push(`Día: ${formatearDia(p.fecha)}`);
-    if (p.hora) lineas.push(`Horario: ${p.hora}`);
-    if (p.modalidad === 'retiro') lineas.push('Entrega: retiro en el local');
-    if (p.modalidad === 'envio') lineas.push(`Entrega: envío a ${p.direccion}`);
-    if (p.notas) lineas.push(`Mensaje: ${p.notas}`);
-    lineas.push(`Nombre: ${p.nombre}`, `Teléfono: ${p.telefono}`);
+    if (p.total_estimado !== null && p.items.length) lineas.push(`${tr('Total estimado')}: ${formatearPrecio(p.total_estimado, moneda)}`);
+    if (p.fecha) lineas.push(`${tr('Día')}: ${formatearDia(p.fecha)}`);
+    if (p.hora) lineas.push(`${tr('Horario')}: ${p.hora}`);
+    if (p.modalidad === 'retiro') lineas.push(tr('Entrega: retiro en el local'));
+    if (p.modalidad === 'envio') lineas.push(tr('Entrega: envío a {x}', { x: p.direccion }));
+    if (p.notas) lineas.push(`${tr('Mensaje')}: ${p.notas}`);
+    lineas.push(`${tr('Nombre')}: ${p.nombre}`, `${tr('Teléfono')}: ${p.telefono}`);
     return lineas.join('\n');
   }
 }

@@ -1,4 +1,5 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { tr } from '../idiomas/idioma';
 import { alcanzaPara, seTermino } from './gustos';
 import { Item } from './modelos';
 
@@ -68,11 +69,11 @@ export class Carrito {
    */
   problema(pote: Pote, items: Item[]): string {
     const tamano = items.find((i) => i.id === pote.tamanoId);
-    if (!tamano) return `Ya no hay “${pote.tamano}”. Sacalo y armá otro.`;
+    if (!tamano) return tr('Ya no hay “{x}”. Sacalo y armá otro.', { x: tr(pote.tamano) });
     for (const { id, nombre } of pote.gustos) {
       const gusto = items.find((i) => i.id === id);
-      if (!gusto || seTermino(gusto)) return `Se terminó ${nombre}. Sacá este pote y armá otro.`;
-      if (!alcanzaPara(gusto, tamano)) return `${nombre} no alcanza para ${tamano.nombre.toLowerCase()}. Sacá este pote y armá otro.`;
+      if (!gusto || seTermino(gusto)) return tr('Se terminó {x}. Sacá este pote y armá otro.', { x: tr(nombre) });
+      if (!alcanzaPara(gusto, tamano)) return tr('{x} no alcanza para {y}. Sacá este pote y armá otro.', { x: tr(nombre), y: tr(tamano.nombre).toLowerCase() });
     }
     return '';
   }

@@ -1,43 +1,41 @@
-@let t = actual.textos();
 
 <div class="cabecera">
-  <h1>Ajustes</h1>
+  <h1>{{ 'Ajustes' | tr }}</h1>
 </div>
 
 <!-- Contraseña -->
 <section class="seccion">
-  <h2 class="seccion__titulo">Cambiar la contraseña</h2>
-  <p class="seccion__ayuda">Estás usando la cuenta {{ auth.usuario()?.email }}.</p>
+  <h2 class="seccion__titulo">{{ 'Cambiar la contraseña' | tr }}</h2>
+  <p class="seccion__ayuda">{{ 'Estás usando la cuenta {x}.' | tr: { x: auth.usuario()?.email ?? '' } }}</p>
   <form (ngSubmit)="cambiarClave()" novalidate>
     <div class="fila">
       <div class="campo">
-        <label for="clave-nueva">Contraseña nueva</label>
+        <label for="clave-nueva">{{ 'Contraseña nueva' | tr }}</label>
         <input id="clave-nueva" class="entrada" type="password" name="claveNueva" autocomplete="new-password" [(ngModel)]="claveNueva" />
       </div>
       <div class="campo">
-        <label for="clave-repetida">Escribila otra vez</label>
+        <label for="clave-repetida">{{ 'Escribila otra vez' | tr }}</label>
         <input id="clave-repetida" class="entrada" type="password" name="claveRepetida" autocomplete="new-password" [(ngModel)]="claveRepetida" />
       </div>
     </div>
     <button type="submit" class="boton boton--primario" [disabled]="cambiandoClave()">
-      {{ cambiandoClave() ? 'Cambiando…' : 'Cambiar contraseña' }}
+      {{ (cambiandoClave() ? 'Cambiando…' : 'Cambiar contraseña') | tr }}
     </button>
   </form>
 </section>
 
 <!-- Respaldo -->
 <section class="seccion">
-  <h2 class="seccion__titulo">Respaldo</h2>
+  <h2 class="seccion__titulo">{{ 'Respaldo' | tr }}</h2>
   <p class="seccion__ayuda">
-    Un respaldo es una copia de todo lo de tu página (datos, {{ t.item_plural }}, {{ t.solicitud_plural }} y también la papelera) en un archivo.
-    Guardalo en tu celular o mandátelo por mail.
+    {{ 'Un respaldo es una copia de todo lo de tu página (datos, productos, pedidos y también la papelera) en un archivo. Guardalo en tu celular o mandátelo por mail.' | tr }}
   </p>
   <div class="acciones">
     <button type="button" class="boton boton--primario" data-prueba="descargar-respaldo" [disabled]="ocupadoRespaldo()" (click)="descargar()">
-      Descargar un respaldo
+      {{ 'Descargar un respaldo' | tr }}
     </button>
     <label class="boton boton--borde">
-      Restaurar un respaldo
+      {{ 'Restaurar un respaldo' | tr }}
       <input class="solo-lectores" type="file" accept="application/json,.json" data-prueba="restaurar-respaldo"
              [disabled]="ocupadoRespaldo()" (change)="restaurar($event)" />
     </label>
@@ -46,33 +44,33 @@
 
 <!-- Acciones masivas -->
 <section class="seccion">
-  <h2 class="seccion__titulo">Vaciar listas</h2>
+  <h2 class="seccion__titulo">{{ 'Vaciar listas' | tr }}</h2>
   <p class="seccion__ayuda">
-    Sirve para empezar de cero. No se borra nada: todo va a la papelera y antes se descarga un respaldo solo.
+    {{ 'Sirve para empezar de cero. No se borra nada: todo va a la papelera y antes se descarga un respaldo solo.' | tr }}
   </p>
   <div class="acciones">
     <button type="button" class="boton boton--peligro" data-prueba="vaciar-items" (click)="abrir('items')">
-      Mandar todos los {{ t.item_plural }} a la papelera
+      {{ 'Mandar todos los productos a la papelera' | tr }}
     </button>
     <button type="button" class="boton boton--peligro" data-prueba="vaciar-pedidos" (click)="abrir('pedidos')">
-      Mandar todos los {{ t.solicitud_plural }} a la papelera
+      {{ 'Mandar todos los pedidos a la papelera' | tr }}
     </button>
   </div>
 
   @if (accion()) {
     <div class="confirmar" role="alertdialog" aria-labelledby="titulo-confirmar" data-prueba="confirmar">
       <h3 id="titulo-confirmar">
-        ¿Mandar todos los {{ accion() === 'items' ? t.item_plural : t.solicitud_plural }} a la papelera?
+        {{ (accion() === 'items' ? '¿Mandar todos los productos a la papelera?' : '¿Mandar todos los pedidos a la papelera?') | tr }}
       </h3>
-      <p>Para confirmar, escribí <strong>{{ palabra }}</strong> en mayúsculas. Primero se va a descargar un respaldo.</p>
+      <p>{{ 'Para confirmar, escribí {x} en mayúsculas. Primero se va a descargar un respaldo.' | tr: { x: palabra() } }}</p>
       <input class="entrada" type="text" name="confirmacion" autocomplete="off" autocapitalize="characters"
-             [attr.aria-label]="'Escribí ' + palabra + ' para confirmar'" [(ngModel)]="confirmacion" />
+             [attr.aria-label]="'Escribí {x} para confirmar' | tr: { x: palabra() }" [(ngModel)]="confirmacion" />
       <div class="acciones">
         <button type="button" class="boton boton--peligro" data-prueba="confirmar-si"
-                [disabled]="confirmacion() !== palabra || ejecutando()" (click)="ejecutar()">
-          {{ ejecutando() ? 'Trabajando…' : 'Sí, mandar a la papelera' }}
+                [disabled]="confirmacion() !== palabra() || ejecutando()" (click)="ejecutar()">
+          {{ (ejecutando() ? 'Trabajando…' : 'Sí, mandar a la papelera') | tr }}
         </button>
-        <button type="button" class="boton boton--borde" (click)="cancelar()">Cancelar</button>
+        <button type="button" class="boton boton--borde" (click)="cancelar()">{{ 'Cancelar' | tr }}</button>
       </div>
     </div>
   }
@@ -80,27 +78,26 @@
 
 <!-- Link de acceso directo -->
 <section class="seccion">
-  <h2 class="seccion__titulo">Link de acceso directo (opcional)</h2>
+  <h2 class="seccion__titulo">{{ 'Link de acceso directo (opcional)' | tr }}</h2>
   <p class="seccion__ayuda">
-    Es un link que abre este panel sin escribir el email ni la contraseña. Sirve para guardarlo en los favoritos de tu celular.
+    {{ 'Es un link que abre este panel sin escribir el email ni la contraseña. Sirve para guardarlo en los favoritos de tu celular.' | tr }}
   </p>
   <div class="nota nota--alerta">
-    <strong>Leé esto antes:</strong> el link lleva tu email y tu contraseña adentro y <strong>NO está encriptado</strong>.
-    Cualquiera que lo tenga puede entrar a tu panel. <strong>No lo compartas</strong> ni lo publiques.
-    Si alguien lo ve, cambiá la contraseña (arriba) y el link deja de funcionar.
+    <strong>{{ 'Leé esto antes:' | tr }}</strong>
+    {{ 'el link lleva tu email y tu contraseña adentro y NO está encriptado. Cualquiera que lo tenga puede entrar a tu panel: no lo compartas ni lo publiques. Si alguien lo ve, cambiá la contraseña (arriba) y el link deja de funcionar.' | tr }}
   </div>
   <form class="directo" (ngSubmit)="generarEnlace()" novalidate>
     <div class="campo">
-      <label for="clave-actual">Tu contraseña actual</label>
+      <label for="clave-actual">{{ 'Tu contraseña actual' | tr }}</label>
       <input id="clave-actual" class="entrada" type="password" name="claveActual" autocomplete="current-password" [(ngModel)]="claveActual" />
     </div>
-    <button type="submit" class="boton" [disabled]="generando()">{{ generando() ? 'Armando…' : 'Armar mi link' }}</button>
+    <button type="submit" class="boton" [disabled]="generando()">{{ (generando() ? 'Armando…' : 'Armar mi link') | tr }}</button>
   </form>
   @if (enlaceDirecto()) {
     <div class="campo directo__resultado">
-      <label for="enlace-directo">Tu link (guardalo en un lugar seguro)</label>
+      <label for="enlace-directo">{{ 'Tu link (guardalo en un lugar seguro)' | tr }}</label>
       <textarea id="enlace-directo" class="entrada" readonly data-prueba="enlace-directo">{{ enlaceDirecto() }}</textarea>
-      <button type="button" class="boton boton--primario" (click)="copiarEnlace()">Copiar link</button>
+      <button type="button" class="boton boton--primario" (click)="copiarEnlace()">{{ 'Copiar link' | tr }}</button>
     </div>
   }
 </section>

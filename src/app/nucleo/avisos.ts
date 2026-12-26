@@ -1,3 +1,4 @@
+import { tr } from '../idiomas/idioma';
 import { Injectable, signal } from '@angular/core';
 
 export interface Aviso {
@@ -17,7 +18,7 @@ export class Avisos {
 
   /** Muestra un error. Acepta el Error tal cual lo tira el repositorio. */
   error(problema: unknown, porDefecto = 'Algo salió mal. Probá de nuevo.'): void {
-    const texto = problema instanceof Error && problema.message ? problema.message : porDefecto;
+    const texto = problema instanceof Error && problema.message ? problema.message : tr(porDefecto);
     this.mostrar({ texto, tipo: 'error' }, 7000);
   }
 

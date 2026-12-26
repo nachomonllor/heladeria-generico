@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Avisos } from '../../nucleo/avisos';
 import { achicarImagen } from '../../nucleo/imagenes';
@@ -17,6 +19,7 @@ import { COLORES_FONDO, COLORES_MARCA, DatosDeTema, calcularTema } from '../../n
  */
 @Component({
   selector: 'app-admin-apariencia',
+  imports: [TrPipe],
   templateUrl: './admin-apariencia.html',
   styleUrl: './admin-apariencia.scss',
 })
@@ -110,9 +113,9 @@ export class AdminApariencia {
       const url = await this.repo.subirImagen(n.id, lista.blob, 'fondo');
       this.imagenLocal.set(local);
       this.cambiar({ fondo_tipo: 'imagen', fondo_imagen_url: url, fondo_imagen_tono: lista.tono });
-      this.avisos.bien('Imagen lista. Mirá la vista previa y tocá “Guardar”.');
+      this.avisos.bien(tr('Imagen lista. Mirá la vista previa y tocá “Guardar”.'));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo subir la imagen.');
+      this.avisos.error(e, tr('No se pudo subir la imagen.'));
     } finally {
       this.subiendo.set(false);
     }
@@ -126,7 +129,7 @@ export class AdminApariencia {
       const cambios = { ...this.borrador() };
       await this.repo.actualizarNegocio(n.id, cambios);
       this.actual.aplicar(cambios);
-      this.avisos.bien('Apariencia guardada. Ya se ve en tu página.');
+      this.avisos.bien(tr('Apariencia guardada. Ya se ve en tu página.'));
     } catch (e) {
       this.avisos.error(e);
     } finally {

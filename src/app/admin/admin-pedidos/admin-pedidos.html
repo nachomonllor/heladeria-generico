@@ -14,92 +14,92 @@
       <ul class="manana__lista">
         @for (m of r.para_manana; track m.nombre + m.unidad) {
           <li>
-            <strong>{{ cantidad(m.cantidad) }}</strong> {{ m.unidad }} · {{ m.nombre }}
-            <span class="suave">({{ m.pedidos }} {{ m.pedidos === 1 ? t.solicitud_singular : t.solicitud_plural }})</span>
+            <strong>{{ cantidad(m.cantidad) }}</strong> {{ m.unidad | tr }} · {{ m.nombre | tr }}
+            <span class="suave">{{ (m.pedidos === 1 ? '(1 pedido)' : '({n} pedidos)') | tr: { n: m.pedidos } }}</span>
           </li>
         } @empty {
-          <li class="suave">No hay nada para preparar mañana.</li>
+          <li class="suave">{{ 'No hay nada para preparar mañana.' | tr }}</li>
         }
       </ul>
   </section>
 }
 
 <!-- Filtros -->
-<div class="pastillas" role="group" aria-label="Filtrar">
-  <button type="button" class="chip" [class.chip--activo]="filtro() === 'todos'" (click)="filtro.set('todos')">Todos</button>
+<div class="pastillas" role="group" [attr.aria-label]="'Filtrar' | tr">
+  <button type="button" class="chip" [class.chip--activo]="filtro() === 'todos'" (click)="filtro.set('todos')">{{ 'Todos' | tr }}</button>
   @for (e of estados(); track e.id) {
     <button type="button" class="chip" [class.chip--activo]="filtro() === e.id" (click)="filtro.set(e.id)">
-      {{ e.nombre }} ({{ cuantos(e.id) }})
+      {{ e.nombre | tr }} ({{ cuantos(e.id) }})
     </button>
   }
   <button type="button" class="chip" [class.chip--activo]="filtro() === 'papelera'" (click)="filtro.set('papelera')">
-    Papelera ({{ enPapelera() }})
+    {{ 'Papelera' | tr }} ({{ enPapelera() }})
   </button>
 </div>
 
 @if (cargando()) {
-  <div class="cargando">Cargando…</div>
+  <div class="cargando">{{ 'Cargando…' | tr }}</div>
 } @else {
   @for (p of visibles(); track p.id) {
     <article class="seccion pedido" [attr.data-pedido]="p.id">
       <header class="pedido__cabeza">
         <div>
           <strong class="pedido__nombre">{{ p.nombre }}</strong>
-          <p class="suave">Recibido el {{ momento(p.creado_en) }}</p>
+          <p class="suave">{{ 'Recibido el {x}' | tr: { x: momento(p.creado_en) } }}</p>
         </div>
-        <span class="marca" [class.marca--gris]="p.estado !== 'pendiente'">{{ nombreEstado(p.estado) }}</span>
+        <span class="marca" [class.marca--gris]="p.estado !== 'pendiente'">{{ nombreEstado(p.estado) | tr }}</span>
       </header>
 
       @if (p.items.length) {
         <ul class="pedido__items">
           @for (i of p.items; track $index) {
-            <li>{{ renglon(i) }}@if (i.unidad && !i.gustos?.length) {<span class="suave"> ({{ i.unidad }})</span>}</li>
+            <li>{{ renglon(i) }}@if (i.unidad && !i.gustos?.length) {<span class="suave"> ({{ i.unidad | tr }})</span>}</li>
           }
         </ul>
       }
       <dl class="pedido__datos">
         @if (p.fecha) {
-          <div><dt>Día</dt><dd>{{ dia(p.fecha) }}@if (p.hora) { · {{ p.hora }} }</dd></div>
+          <div><dt>{{ 'Día' | tr }}</dt><dd>{{ dia(p.fecha) }}@if (p.hora) { · {{ p.hora }} }</dd></div>
         } @else if (p.hora) {
-          <div><dt>Horario</dt><dd>{{ p.hora }}</dd></div>
+          <div><dt>{{ 'Horario' | tr }}</dt><dd>{{ p.hora }}</dd></div>
         }
         @if (p.modalidad) {
-          <div><dt>Entrega</dt><dd>{{ p.modalidad === 'envio' ? 'Envío a ' + p.direccion : 'Retira en el local' }}</dd></div>
+          <div><dt>{{ 'Entrega' | tr }}</dt><dd>{{ (p.modalidad === 'envio' ? 'Envío a {x}' : 'Retira en el local') | tr: { x: p.direccion } }}</dd></div>
         } @else if (p.direccion) {
-          <div><dt>Zona o dirección</dt><dd>{{ p.direccion }}</dd></div>
+          <div><dt>{{ 'Zona o dirección' | tr }}</dt><dd>{{ p.direccion }}</dd></div>
         }
         @if (p.notas) {
-          <div><dt>Mensaje</dt><dd>{{ p.notas }}</dd></div>
+          <div><dt>{{ 'Mensaje' | tr }}</dt><dd>{{ p.notas }}</dd></div>
         }
         @if (p.total_estimado !== null) {
-          <div><dt>Total estimado</dt><dd>{{ p.total_estimado | precio: n?.moneda }}</dd></div>
+          <div><dt>{{ 'Total estimado' | tr }}</dt><dd>{{ p.total_estimado | precio: n?.moneda }}</dd></div>
         }
-        <div><dt>Teléfono</dt><dd>{{ p.telefono }}</dd></div>
+        <div><dt>{{ 'Teléfono' | tr }}</dt><dd>{{ p.telefono }}</dd></div>
       </dl>
 
       <div class="acciones">
         @if (p.borrado_en) {
-          <button type="button" class="boton boton--chico boton--primario" (click)="restaurar(p)">Restaurar</button>
+          <button type="button" class="boton boton--chico boton--primario" (click)="restaurar(p)">{{ 'Restaurar' | tr }}</button>
         } @else {
           <label class="pedido__estado">
-            <span class="solo-lectores">Estado</span>
+            <span class="solo-lectores">{{ 'Estado' | tr }}</span>
             <select class="entrada" [value]="p.estado" (change)="cambiarEstado(p, $any($event.target).value)">
               @for (e of estados(); track e.id) {
-                <option [value]="e.id" [selected]="e.id === p.estado">{{ e.nombre }}</option>
+                <option [value]="e.id" [selected]="e.id === p.estado">{{ e.nombre | tr }}</option>
               }
             </select>
           </label>
           <a class="boton boton--chico boton--whatsapp" [href]="whatsappDe(p)" target="_blank" rel="noopener">WhatsApp</a>
-          <button type="button" class="boton boton--chico boton--peligro" (click)="mandarAPapelera(p)">Borrar</button>
+          <button type="button" class="boton boton--chico boton--peligro" (click)="mandarAPapelera(p)">{{ 'Borrar' | tr }}</button>
         }
       </div>
     </article>
   } @empty {
     <p class="vacio">
       @if (filtro() === 'papelera') {
-        La papelera está vacía.
+        {{ 'La papelera está vacía.' | tr }}
       } @else {
-        Todavía no hay {{ t.solicitud_plural }} acá. Cuando alguien complete el formulario de tu página, aparece en esta lista.
+        {{ 'Todavía no hay pedidos acá. Cuando alguien complete el formulario de tu página, aparece en esta lista.' | tr }}
       }
     </p>
   }

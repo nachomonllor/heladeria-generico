@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -5,7 +7,7 @@ import { Figura } from '../../compartido/figura/figura';
 import { PrecioPipe } from '../../compartido/precio.pipe';
 import { Avisos } from '../../nucleo/avisos';
 import { achicarImagen } from '../../nucleo/imagenes';
-import { alcanzaPara, avisoDeStock, etiquetaDe, porPeso, seTermino } from '../../nucleo/gustos';
+import { alcanzaPara, avisoDeStock, etiquetaDe, noQueda, porPeso } from '../../nucleo/gustos';
 import { Clase, Item } from '../../nucleo/modelos';
 import { NegocioActual } from '../../nucleo/negocio-actual';
 import { Repositorio } from '../../nucleo/repositorio';
@@ -20,7 +22,7 @@ const sinAcentos = (texto: string) => texto.toLowerCase().normalize('NFD').repla
  */
 @Component({
   selector: 'app-admin-items',
-  imports: [NgTemplateOutlet, RouterLink, Figura, PrecioPipe],
+  imports: [TrPipe, NgTemplateOutlet, RouterLink, Figura, PrecioPipe],
   templateUrl: './admin-items.html',
   styleUrl: './admin-items.scss',
 })
@@ -46,7 +48,7 @@ export class AdminItems {
     const f = this.filtro();
     const texto = sinAcentos(this.busqueda().trim());
     return this.activos().filter(
-      (i) => (f === 'todos' || (f === 'terminado' ? this.terminado(i) : this.poco(i))) && (!texto || sinAcentos(i.nombre).includes(texto)),
+      (i) => (f === 'todos' || (f === 'terminado' ? this.terminado(i) : this.poco(i))) && (!texto || sinAcentos(`${i.nombre} ${tr(i.nombre)}`).includes(texto)),
     );
   });
   /** Las flechas mueven dentro de la lista completa: con un filtro puesto confundirían. */
@@ -57,9 +59,9 @@ export class AdminItems {
   private readonly tamanos = computed(() => porPeso(this.menu().filter((i) => i.clase === 'tamano' && !i.borrado_en && i.activo)));
   /** Los botones de cuánto queda: hay, se terminó, o hasta qué tamaño alcanza (el más grande es lo mismo que "hay"). */
   protected readonly niveles = computed(() => [
-    { valor: null as number | null, texto: 'Hay' },
-    { valor: 0 as number | null, texto: 'Se terminó' },
-    ...this.tamanos().slice(0, -1).reverse().map((t) => ({ valor: t.gramos, texto: `Hasta ${etiquetaDe(t)}` })),
+    { valor: null as number | null, texto: tr('Hay') },
+    { valor: 0 as number | null, texto: tr('Se terminó') },
+    ...this.tamanos().slice(0, -1).reverse().map((t) => ({ valor: t.gramos, texto: tr('Hasta {x}', { x: etiquetaDe(t) }) })),
   ]);
   protected readonly papelera = computed(() => this.todos().filter((i) => i.borrado_en));
 
@@ -100,16 +102,16 @@ export class AdminItems {
     try {
       const lista = await achicarImagen(archivo);
       const foto_url = await this.repo.subirImagen(item.negocio_id, lista.blob, 'items');
-      await this.cambiar(item, { foto_url }, `Foto de ${item.nombre} guardada. Ya se ve en tu página.`);
+      await this.cambiar(item, { foto_url }, tr('Foto de {x} guardada. Ya se ve en tu página.', { x: tr(item.nombre) }));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo subir la foto.');
+      this.avisos.error(e, tr('No se pudo subir la foto.'));
     } finally {
       this.subiendo.set('');
     }
   }
 
   private terminado(item: Item): boolean {
-    return seTermino(item) || avisoDeStock(item, this.tamanos()) === 'Se terminó';
+    return noQueda(item, this.tamanos());
   }
 
   private poco(item: Item): boolean {
@@ -127,29 +129,30 @@ export class AdminItems {
   /** Un toque: cuánto queda de este gusto. */
   ponerStock(item: Item, valor: number | null): Promise<void> {
     const nivel = this.niveles().find((n) => n.valor === valor);
-    const mensaje = valor === null ? `${item.nombre}: hay.` : valor === 0 ? `${item.nombre}: se terminó. Ya no se puede pedir.` : `${item.nombre}: ${nivel?.texto.toLowerCase()}.`;
+    const x = tr(item.nombre);
+    const mensaje = valor === null ? tr('{x}: hay.', { x }) : valor === 0 ? tr('{x}: se terminó. Ya no se puede pedir.', { x }) : `${x}: ${nivel?.texto.toLowerCase()}.`;
     return this.cambiar(item, { alcanza_gramos: valor }, mensaje);
   }
 
   protected detalle(item: Item): string {
-    if (item.clase !== 'tamano') return item.categoria;
-    return `${etiquetaDe(item)} · ${item.max_gustos === 1 ? '1 gusto' : `hasta ${item.max_gustos} gustos`}`;
+    if (item.clase !== 'tamano') return tr(item.categoria);
+    return `${etiquetaDe(item)} · ${tr(item.max_gustos === 1 ? '1 gusto' : 'hasta {n} gustos', { n: item.max_gustos ?? 0 })}`;
   }
 
   alternarVisible(item: Item): Promise<void> {
-    return this.cambiar(item, { activo: !item.activo }, item.activo ? 'Quedó oculto: ya no se ve en tu página.' : 'Ya se ve en tu página.');
+    return this.cambiar(item, { activo: !item.activo }, tr(item.activo ? 'Quedó oculto: ya no se ve en tu página.' : 'Ya se ve en tu página.'));
   }
 
   alternarDestacado(item: Item): Promise<void> {
-    return this.cambiar(item, { destacado: !item.destacado }, item.destacado ? 'Ya no está destacado.' : 'Destacado: aparece primero en el inicio.');
+    return this.cambiar(item, { destacado: !item.destacado }, tr(item.destacado ? 'Ya no está destacado.' : 'Destacado: aparece primero en el inicio.'));
   }
 
   mandarAPapelera(item: Item): Promise<void> {
-    return this.cambiar(item, { borrado_en: new Date().toISOString() }, 'Se mandó a la papelera. Lo podés restaurar cuando quieras.');
+    return this.cambiar(item, { borrado_en: new Date().toISOString() }, tr('Se mandó a la papelera. Lo podés restaurar cuando quieras.'));
   }
 
   restaurar(item: Item): Promise<void> {
-    return this.cambiar(item, { borrado_en: null }, 'Restaurado: volvió a la lista.');
+    return this.cambiar(item, { borrado_en: null }, tr('Restaurado: volvió a la lista.'));
   }
 
   /** Flechas subir/bajar: intercambia el lugar con el vecino y guarda el nuevo orden. */

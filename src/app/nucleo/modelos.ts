@@ -1,3 +1,5 @@
+import { Idioma } from '../idiomas/idioma';
+
 import type { Zona } from './ubicacion';
 
 // Modelos de datos de la plataforma. Coinciden con las tablas del esquema
@@ -109,6 +111,8 @@ export interface Negocio {
   mostrar_precios: boolean;
   zona_horaria: string;
   es_ejemplo: boolean;
+  /** Idioma del panel y de la página pública. Lo elige el dueño. */
+  idioma: Idioma;
   activo: boolean;
   borrado_en: string | null;
   creado_en: string;
@@ -119,7 +123,7 @@ export interface Negocio {
 export const CAMPOS_EDITABLES_NEGOCIO = [
   'nombre', 'textos', 'preguntas', 'horarios', 'logo_url', 'favicon_url', 'portada_url', 'usar_iniciales', 'color_primario',
   'fondo_tipo', 'fondo_color', 'fondo_imagen_url', 'fondo_imagen_tono', 'fondo_ajuste', 'fondo_suavizado',
-  'direccion', 'localidad', 'maps_url', 'telefono', 'whatsapp', 'instagram', 'facebook', 'moneda', 'mostrar_precios',
+  'direccion', 'localidad', 'maps_url', 'telefono', 'whatsapp', 'instagram', 'facebook', 'moneda', 'mostrar_precios', 'idioma',
 ] as const satisfies readonly (keyof Negocio)[];
 
 /**

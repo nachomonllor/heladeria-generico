@@ -1,9 +1,11 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
 import { Component, computed, input } from '@angular/core';
 import { iniciales } from '../../nucleo/utilidades';
 
 /** Logo del negocio: la imagen que subió el dueño o, si no hay, sus iniciales. */
 @Component({
   selector: 'app-logo-negocio',
+  imports: [TrPipe],
   templateUrl: './logo-negocio.html',
   styleUrl: './logo-negocio.scss',
 })

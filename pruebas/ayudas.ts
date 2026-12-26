@@ -46,7 +46,7 @@ export async function ingresar(page: Page, sim: Simulador, slug: string, email =
   await expect(page).toHaveURL(new RegExp(`${base}/admin/ingresar`));
   await page.locator('#email').fill(dueno.email);
   await page.locator('#clave').fill(dueno.clave);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.locator('form button[type="submit"]').click();
   await expect(page.locator('.barra__titulo')).toContainText(sim.negocio(slug).nombre);
   return dueno;
 }

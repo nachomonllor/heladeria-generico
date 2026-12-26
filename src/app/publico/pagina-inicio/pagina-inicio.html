@@ -5,19 +5,19 @@
   <!-- Presentación -->
   <section class="portada contenedor">
     <div class="portada__texto">
-      <p class="portada__rubro">{{ actual.rubro()?.nombre }}@if (n.localidad) { · {{ n.localidad }} }</p>
-      <h1 class="portada__titulo">{{ t.eslogan || n.nombre }}</h1>
+      <p class="portada__rubro">{{ actual.rubro()?.nombre | tr }}@if (n.localidad) { · {{ n.localidad }} }</p>
+      <h1 class="portada__titulo">{{ t.eslogan || actual.nombre() }}</h1>
       @if (actual.tieneSeccion('presentacion') && t.presentacion) {
         <p class="portada__bajada">{{ t.presentacion }}</p>
       }
       <div class="portada__botones">
         <a class="boton boton--primario" [routerLink]="actual.enlace('pedir')">{{ t.menu_formulario }}</a>
-        <a class="boton boton--borde" [routerLink]="actual.enlace('catalogo')">Ver {{ t.menu_items.toLowerCase() }}</a>
+        <a class="boton boton--borde" [routerLink]="actual.enlace('catalogo')">{{ 'Ver helados' | tr }}</a>
       </div>
     </div>
     <div class="portada__dibujo">
       @if (n.portada_url) {
-        <img class="portada__foto" [src]="n.portada_url" [alt]="'Foto de ' + n.nombre" />
+        <img class="portada__foto" [src]="n.portada_url" [alt]="'Foto de {x}' | tr: { x: actual.nombre() }" />
       } @else {
         <app-figura [semilla]="n.slug" />
       }
@@ -29,7 +29,7 @@
     <section class="bloque contenedor">
       <div class="bloque__cabeza">
         <h2>{{ t.titulo_items }}</h2>
-        <a [routerLink]="actual.enlace('catalogo')">Ver todo →</a>
+        <a [routerLink]="actual.enlace('catalogo')">{{ 'Ver todo →' | tr }}</a>
       </div>
       <div class="grilla">
         @for (item of destacados(); track item.id) {
@@ -43,12 +43,12 @@
   <section class="bloque contenedor datos">
     @if (actual.tieneSeccion('horarios') && n.horarios.length) {
       <div class="tarjeta">
-        <h2 class="datos__titulo">Horarios</h2>
+        <h2 class="datos__titulo">{{ 'Horarios' | tr }}</h2>
         <dl class="horarios">
           @for (h of n.horarios; track $index) {
             <div class="horarios__fila">
-              <dt>{{ h.dias }}</dt>
-              <dd>{{ h.horas }}</dd>
+              <dt>{{ h.dias | trHorario }}</dt>
+              <dd>{{ h.horas | trHorario }}</dd>
             </div>
           }
         </dl>
@@ -56,11 +56,11 @@
     }
     @if (actual.tieneSeccion('ubicacion') && (n.direccion || n.localidad)) {
       <div class="tarjeta">
-        <h2 class="datos__titulo">Dónde estamos</h2>
+        <h2 class="datos__titulo">{{ 'Dónde estamos' | tr }}</h2>
         <p>{{ n.direccion }}@if (n.direccion && n.localidad) {, }{{ n.localidad }}</p>
         @if (mapa()) {
           <a class="boton boton--borde boton--chico datos__mapa" [href]="mapa()" target="_blank" rel="noopener">
-            Abrir en Google Maps
+            {{ 'Abrir en Google Maps' | tr }}
           </a>
         }
       </div>

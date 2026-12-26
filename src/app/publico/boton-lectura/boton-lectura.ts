@@ -1,9 +1,11 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Lectura } from '../../nucleo/lectura';
 
 /** Botón "Aa" del encabezado: agranda la letra y sube el contraste. */
 @Component({
   selector: 'app-boton-lectura',
+  imports: [TrPipe],
   templateUrl: './boton-lectura.html',
   styleUrl: './boton-lectura.scss',
   host: {

@@ -23,7 +23,7 @@ for (const { modulo, slug, base } of CASOS) {
       await sinDesborde(page);
 
       // Fondo oscuro sugerido: la vista previa cambia sola, antes de guardar.
-      await page.getByRole('button', { name: 'Fondo Azul noche' }).click();
+      await page.getByRole('button', { name: 'Fondo: Azul noche' }).click();
       await expect(previa).toHaveAttribute('data-fondo', 'oscuro');
       await expect(page.getByText('Fondo oscuro: los textos van en claro.')).toBeVisible();
       const tituloPrevia = await previa.locator('.muestra__titulo').evaluate((e) => getComputedStyle(e).color);
@@ -47,7 +47,7 @@ for (const { modulo, slug, base } of CASOS) {
 
       // Fondo claro sugerido: los textos vuelven a oscuros.
       await page.goto(`${base}/admin/apariencia`);
-      await page.getByRole('button', { name: 'Fondo Crema' }).click();
+      await page.getByRole('button', { name: 'Fondo: Crema' }).click();
       await expect(previa).toHaveAttribute('data-fondo', 'claro');
       await guardar.click();
       await expect(page.locator('.cartel')).toBeVisible();

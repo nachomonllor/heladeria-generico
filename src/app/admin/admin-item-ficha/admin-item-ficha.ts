@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,7 +19,7 @@ import { SECCIONES } from '../secciones';
  */
 @Component({
   selector: 'app-admin-item-ficha',
-  imports: [FormsModule, RouterLink, Figura, PrecioPipe],
+  imports: [TrPipe, FormsModule, RouterLink, Figura, PrecioPipe],
   templateUrl: './admin-item-ficha.html',
   styleUrl: './admin-item-ficha.scss',
 })
@@ -54,6 +56,12 @@ export class AdminItemFicha {
 
   protected readonly momento = formatearMomento;
 
+  /** Si el nombre tiene traducción, el cliente no lee lo mismo que está escrito acá. */
+  protected readonly nombreEnPagina = computed(() => {
+    const traducido = tr(this.nombre().trim());
+    return traducido === this.nombre().trim() ? '' : traducido;
+  });
+
   constructor() {
     void this.actual.cargarItems();
     if (!this.esNuevo) void this.cargar();
@@ -65,7 +73,7 @@ export class AdminItemFicha {
     try {
       const item = await this.repo.obtenerItem(this.id);
       if (!item || item.negocio_id !== n.id || item.clase !== this.seccion.clase) {
-        this.avisos.error(null, 'No encontramos esa ficha.');
+        this.avisos.error(null, tr('No encontramos esa ficha.'));
         await this.volver();
         return;
       }
@@ -103,9 +111,9 @@ export class AdminItemFicha {
     try {
       const lista = await achicarImagen(archivo);
       this.fotoUrl.set(await this.repo.subirImagen(n.id, lista.blob, 'items'));
-      this.avisos.bien('Foto lista. No te olvides de tocar “Guardar”.');
+      this.avisos.bien(tr('Foto lista. No te olvides de tocar “Guardar”.'));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo subir la foto.');
+      this.avisos.error(e, tr('No se pudo subir la foto.'));
     } finally {
       this.subiendo.set(false);
     }
@@ -115,7 +123,7 @@ export class AdminItemFicha {
     const n = this.actual.negocio();
     if (!n || this.guardando()) return;
     if (this.nombre().trim().length < 1) {
-      this.avisos.error(null, 'Escribí el nombre.');
+      this.avisos.error(null, tr('Escribí el nombre.'));
       return;
     }
     const esTamano = this.seccion.clase === 'tamano';
@@ -126,11 +134,11 @@ export class AdminItemFicha {
     const gramos = entero(this.gramos(), 1, 20000);
     const maxGustos = entero(this.maxGustos(), 1, 12);
     if (esTamano && gramos === null) {
-      this.avisos.error(null, 'Escribí cuánto pesa, en gramos. Por ejemplo, 500 para medio kilo.');
+      this.avisos.error(null, tr('Escribí cuánto pesa, en gramos. Por ejemplo, 500 para medio kilo.'));
       return;
     }
     if (esTamano && maxGustos === null) {
-      this.avisos.error(null, 'Escribí cuántos gustos entran, de 1 a 12.');
+      this.avisos.error(null, tr('Escribí cuántos gustos entran, de 1 a 12.'));
       return;
     }
     const precio = this.precio();
@@ -153,12 +161,12 @@ export class AdminItemFicha {
         const existentes = await this.repo.listarItemsAdmin(n.id);
         const orden = Math.max(0, ...existentes.map((i) => i.orden)) + 10;
         await this.repo.crearItem({ ...datos, negocio_id: n.id, nombre: datos.nombre ?? '', clase: this.seccion.clase, orden });
-        this.avisos.bien('Guardado. Ya se ve en tu página.');
+        this.avisos.bien(tr('Guardado. Ya se ve en tu página.'));
         await this.volver();
       } else {
         await this.repo.actualizarItem(this.id, datos);
         this.versiones.set(await this.repo.listarVersiones(n.id, 'items', this.id));
-        this.avisos.bien('Cambios guardados.');
+        this.avisos.bien(tr('Cambios guardados.'));
       }
     } catch (e) {
       this.avisos.error(e);
@@ -172,7 +180,7 @@ export class AdminItemFicha {
     try {
       await this.repo.restaurarVersion(version.id);
       await this.cargar();
-      this.avisos.bien('Listo: se volvió a esa versión.');
+      this.avisos.bien(tr('Listo: se volvió a esa versión.'));
     } catch (e) {
       this.avisos.error(e);
     }
@@ -181,7 +189,7 @@ export class AdminItemFicha {
   async mandarAPapelera(): Promise<void> {
     try {
       await this.repo.actualizarItem(this.id, { borrado_en: new Date().toISOString() });
-      this.avisos.bien('Se mandó a la papelera. Lo podés restaurar cuando quieras.');
+      this.avisos.bien(tr('Se mandó a la papelera. Lo podés restaurar cuando quieras.'));
       await this.volver();
     } catch (e) {
       this.avisos.error(e);
@@ -192,7 +200,7 @@ export class AdminItemFicha {
     try {
       await this.repo.actualizarItem(this.id, { borrado_en: null });
       this.enPapelera.set(false);
-      this.avisos.bien('Restaurado: volvió a la lista.');
+      this.avisos.bien(tr('Restaurado: volvió a la lista.'));
     } catch (e) {
       this.avisos.error(e);
     }
@@ -214,6 +222,6 @@ export class AdminItemFicha {
   }
 
   protected nombreAccion(version: Version): string {
-    return version.accion === 'borrado' ? 'Antes de borrarlo' : version.accion === 'recuperado' ? 'Cuando estaba en la papelera' : 'Versión anterior';
+    return tr(version.accion === 'borrado' ? 'Antes de borrarlo' : version.accion === 'recuperado' ? 'Cuando estaba en la papelera' : 'Versión anterior');
   }
 }

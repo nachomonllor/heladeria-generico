@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
 import { environment } from '../../environments/environment';
-import { Item, Negocio, NegocioCompleto } from './modelos';
+import { tr, usarIdioma } from '../idiomas/idioma';
+import { Item, Negocio, NegocioCompleto, Textos } from './modelos';
 import { Repositorio } from './repositorio';
 import { calcularTema } from './tema';
 import { juntarTextos } from './utilidades';
@@ -45,8 +46,12 @@ export class NegocioActual {
   /** Textos finales: módulo -> rubro -> negocio. */
   readonly textos = computed(() => {
     const c = this.completo();
-    return juntarTextos(c?.modulo.textos ?? {}, c?.rubro.textos ?? {}, c?.negocio.textos ?? {});
+    const juntos = juntarTextos(c?.modulo.textos ?? {}, c?.rubro.textos ?? {}, c?.negocio.textos ?? {});
+    // Los sugeridos tienen traducción; lo que escribió el dueño queda como lo escribió.
+    return Object.fromEntries(Object.entries(juntos).map(([clave, texto]) => [clave, tr(texto)])) as unknown as Textos;
   });
+  /** Nombre para mostrar (el de muestra también se traduce). */
+  readonly nombre = computed(() => tr(this.negocio()?.nombre ?? ''));
   /** Colores y fondo calculados a partir de lo que eligió el dueño. */
   readonly tema = computed(() => {
     const n = this.negocio();
@@ -95,6 +100,8 @@ export class NegocioActual {
         this.estado.set('no-existe');
         return null;
       }
+      // Antes de mostrar nada. Si el archivo del idioma no baja, se ve en español.
+      await usarIdioma(completo.negocio.idioma ?? 'es').catch(() => undefined);
       this.completo.set(completo);
       this.estado.set('listo');
       return completo;

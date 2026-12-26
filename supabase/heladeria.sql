@@ -62,3 +62,11 @@ $cambio$;
 insert into plataforma_negocios.rubros (id, nombre, modulo_id, figura, orden, paleta, textos, secciones) values
 ('heladeria-gustos', 'Heladería', 'menu', 'helado', 41, '{"primario":"#d6477f","fondo":"#f4fbff"}', '{"eslogan":"Helado artesanal, hecho acá","menu_items":"Helados","titulo_items":"Armá tu helado","texto_items":"Elegí el tamaño y los gustos, en el orden que quieras.","item_singular":"producto","item_plural":"productos","presentacion":"Hacemos helado artesanal todos los días. Armá tu pote, elegí los gustos y pasá a buscarlo, o te lo llevamos.","texto_formulario":"Revisá tu pedido, dejanos tu nombre y te confirmamos por WhatsApp."}',
  array['presentacion','horarios','ubicacion','whatsapp','redes','preguntas']);
+
+-- =============================================================================
+-- IDIOMA del negocio: lo elige el dueño y vale para su panel y para su página.
+-- Las traducciones están en el código (src/app/idiomas); acá solo va cuál.
+-- =============================================================================
+alter table plataforma_negocios.negocios
+  add column idioma text not null default 'es' check (idioma in ('es', 'en', 'fr', 'pt'));
+grant update (idioma) on plataforma_negocios.negocios to authenticated;

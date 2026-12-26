@@ -1,5 +1,8 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NegocioActual, baseDe, slugDeRuta } from '../../nucleo/negocio-actual';
 import { Autenticacion, Repositorio } from '../../nucleo/repositorio';
@@ -13,7 +16,7 @@ import { deBase64Url } from '../../nucleo/utilidades';
  */
 @Component({
   selector: 'app-ingresar',
-  imports: [FormsModule, RouterLink],
+  imports: [TrPipe, FormsModule, RouterLink],
   templateUrl: './ingresar.html',
   styleUrl: './ingresar.scss',
 })
@@ -34,9 +37,10 @@ export class Ingresar {
   protected readonly error = signal('');
 
   constructor() {
-    void this.actual.cargar(this.slug);
+    const titulo = inject(Title);
+    void this.actual.cargar(this.slug).then(() => titulo.setTitle(`${tr('Panel')} · ${this.actual.nombre()}`));
     if (this.ruta.snapshot.queryParamMap.get('motivo') === 'sin-permiso') {
-      this.error.set('Esa cuenta no administra este negocio. Entrá con la cuenta del dueño.');
+      this.error.set(tr('Esa cuenta no administra este negocio. Entrá con la cuenta del dueño.'));
     }
     void this.arrancar();
   }
@@ -51,7 +55,7 @@ export class Ingresar {
       const datos = deBase64Url(acceso[1]);
       const corte = datos?.indexOf('\n') ?? -1;
       if (!datos || corte < 1) {
-        this.error.set('Ese link de acceso no sirve. Pedí uno nuevo o entrá con tu email y contraseña.');
+        this.error.set(tr('Ese link de acceso no sirve. Pedí uno nuevo o entrá con tu email y contraseña.'));
         return;
       }
       await this.entrar(datos.slice(0, corte), datos.slice(corte + 1), true);
@@ -65,7 +69,7 @@ export class Ingresar {
   /** Botón "Entrar". */
   async enviar(): Promise<void> {
     if (!this.email().trim() || !this.clave()) {
-      this.error.set('Completá tu email y tu contraseña.');
+      this.error.set(tr('Completá tu email y tu contraseña.'));
       return;
     }
     await this.entrar(this.email(), this.clave(), false);
@@ -80,8 +84,8 @@ export class Ingresar {
     } catch (e) {
       this.error.set(
         porLink
-          ? 'El link de acceso ya no sirve (puede que se haya cambiado la contraseña). Pedí uno nuevo.'
-          : e instanceof Error ? e.message : 'No se pudo ingresar.',
+          ? tr('El link de acceso ya no sirve (puede que se haya cambiado la contraseña). Pedí uno nuevo.')
+          : e instanceof Error ? e.message : tr('No se pudo ingresar.'),
       );
     } finally {
       this.ocupado.set(false);
@@ -92,13 +96,13 @@ export class Ingresar {
   private async pasarAlPanel(avisar: boolean): Promise<void> {
     const completo = await this.actual.cargar(this.slug);
     if (!completo) {
-      this.error.set('No encontramos este negocio.');
+      this.error.set(tr('No encontramos este negocio.'));
       return;
     }
     if (await this.repo.esAdmin(completo.negocio.id)) {
       await this.router.navigateByUrl(`${baseDe(this.slug)}/admin`);
     } else if (avisar) {
-      this.error.set('Esa cuenta no administra este negocio. Entrá con la cuenta del dueño.');
+      this.error.set(tr('Esa cuenta no administra este negocio. Entrá con la cuenta del dueño.'));
     }
   }
 }

@@ -22,6 +22,7 @@ const GUSTOS = { ruta: 'admin/gustos', nombre: 'Gustos' };
 const TAMANOS = { ruta: 'admin/tamanos', nombre: 'Tamaños' };
 const NEGOCIO = { ruta: 'admin/negocio', nombre: 'Mi negocio' };
 const APARIENCIA = { ruta: 'admin/apariencia', nombre: 'Apariencia' };
+const IDIOMA = { ruta: 'admin/idioma', nombre: 'Idioma' };
 const RESUMEN = { ruta: 'admin/resumen', nombre: 'Resumen' };
 const AJUSTES = { ruta: 'admin/ajustes', nombre: 'Ajustes' };
 
@@ -195,6 +196,13 @@ export const TEMAS: Tema[] = [
   },
 
   // ----- Apariencia, resumen y ajustes -----
+  {
+    id: 'idioma',
+    titulo: 'Cambiar el idioma de tu página',
+    pasos: ['Tocá “Idioma”.', 'Tocá el que quieras. Cambia al instante, en tu panel y en la página que ven tus clientes.', 'Abajo vas a ver lo que quedó como lo escribiste, por si lo querés cambiar.'],
+    ir: IDIOMA,
+    frases: ['cambiar el idioma', 'poner la pagina en ingles', 'ingles', 'frances', 'portugues', 'traducir la pagina', 'clientes extranjeros', 'turistas', 'volver al español', 'otro idioma'],
+  },
   {
     id: 'colores',
     titulo: 'Cambiar los colores o el fondo',

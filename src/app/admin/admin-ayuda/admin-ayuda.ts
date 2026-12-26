@@ -1,10 +1,12 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { idiomaActual } from '../../idiomas/idioma';
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { NegocioActual } from '../../nucleo/negocio-actual';
-import { responder } from './buscador';
-import { TEMAS, Tema } from './temas';
+import { AYUDA_EN_ESPANOL, Ayuda, cargarAyuda } from './ayuda';
+import { Tema } from './temas';
 
 interface Charla {
   pregunta: string;
@@ -21,24 +23,31 @@ const FRECUENTES = ['agotado', 'precio', 'foto', 'ver-pedidos', 'horarios'];
  */
 @Component({
   selector: 'app-admin-ayuda',
-  imports: [FormsModule, RouterLink],
+  imports: [TrPipe, FormsModule, RouterLink],
   templateUrl: './admin-ayuda.html',
   styleUrl: './admin-ayuda.scss',
 })
 export class AdminAyuda {
   protected readonly actual = inject(NegocioActual);
   protected readonly firma = environment.firma;
-  protected readonly temas = TEMAS;
-  protected readonly frecuentes = FRECUENTES.map((id) => TEMAS.find((t) => t.id === id)!);
+  private readonly ayuda = signal<Ayuda>(AYUDA_EN_ESPANOL);
+  protected readonly temas = computed(() => this.ayuda().temas);
+  protected readonly frecuentes = computed(() => FRECUENTES.map((id) => this.temas().find((t) => t.id === id)!));
+  protected readonly manual = computed(() => (idiomaActual() === 'es' ? '/manual.pdf' : `/manual-${idiomaActual()}.pdf`));
 
   protected readonly pregunta = signal('');
   protected readonly charla = signal<Charla[]>([]);
   private readonly final = viewChild<ElementRef<HTMLElement>>('final');
 
+  constructor() {
+    // Si no baja, la ayuda queda en español: mejor eso que nada.
+    cargarAyuda(idiomaActual()).then((ayuda) => this.ayuda.set(ayuda), () => undefined);
+  }
+
   preguntar(): void {
     const pregunta = this.pregunta().trim();
     if (!pregunta) return;
-    this.sumar({ pregunta, ...responder(pregunta) });
+    this.sumar({ pregunta, ...this.ayuda().responder(pregunta) });
     this.pregunta.set('');
   }
 

@@ -1,3 +1,4 @@
+import { TrHorarioPipe, TrPipe } from '../../idiomas/tr.pipe';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Figura } from '../../compartido/figura/figura';
@@ -8,7 +9,7 @@ import { TarjetaItem } from '../tarjeta-item/tarjeta-item';
 /** Página de inicio del negocio: presentación, destacados, horarios y ubicación. */
 @Component({
   selector: 'app-pagina-inicio',
-  imports: [RouterLink, Figura, TarjetaItem],
+  imports: [TrPipe, TrHorarioPipe, RouterLink, Figura, TarjetaItem],
   templateUrl: './pagina-inicio.html',
   styleUrl: './pagina-inicio.scss',
 })

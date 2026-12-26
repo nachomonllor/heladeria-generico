@@ -1,3 +1,4 @@
+import { tr } from '../idiomas/idioma';
 // Achica las fotos EN EL NAVEGADOR antes de subirlas: máximo 1600 px de lado
 // y formato WebP. Así una foto de 8 MB del celular sube como ~200 kB.
 import { rgbAHex } from './color';
@@ -22,7 +23,7 @@ function cargar(archivo: Blob): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      rechazar(new Error('No se pudo leer esa imagen. Probá con otra foto (JPG o PNG).'));
+      rechazar(new Error(tr('No se pudo leer esa imagen. Probá con otra foto (JPG o PNG).')));
     };
     img.src = url;
   });
@@ -34,7 +35,7 @@ function cargar(archivo: Blob): Promise<HTMLImageElement> {
  */
 export async function achicarImagen(archivo: Blob, maximo = 1600, calidad = 0.82): Promise<ImagenLista> {
   if (!archivo.type.startsWith('image/')) {
-    throw new Error('Ese archivo no es una imagen. Elegí una foto.');
+    throw new Error(tr('Ese archivo no es una imagen. Elegí una foto.'));
   }
   const img = await cargar(archivo);
   const escala = Math.min(1, maximo / Math.max(img.naturalWidth, img.naturalHeight));
@@ -45,13 +46,13 @@ export async function achicarImagen(archivo: Blob, maximo = 1600, calidad = 0.82
   lienzo.width = ancho;
   lienzo.height = alto;
   const ctx = lienzo.getContext('2d');
-  if (!ctx) throw new Error('Este navegador no puede preparar la imagen.');
+  if (!ctx) throw new Error(tr('Este navegador no puede preparar la imagen.'));
   ctx.drawImage(img, 0, 0, ancho, alto);
 
   const aBlob = (tipo: string) => new Promise<Blob | null>((r) => lienzo.toBlob((b) => r(b), tipo, calidad));
   let blob = await aBlob('image/webp');
   if (!blob || blob.type !== 'image/webp') blob = await aBlob('image/jpeg');
-  if (!blob) throw new Error('No se pudo preparar la imagen.');
+  if (!blob) throw new Error(tr('No se pudo preparar la imagen.'));
 
   return { blob, tono: tonoPromedio(img), ancho, alto };
 }
@@ -62,17 +63,17 @@ export async function achicarImagen(archivo: Blob, maximo = 1600, calidad = 0.82
  */
 export async function prepararFavicon(archivo: Blob): Promise<Blob> {
   if (!archivo.type.startsWith('image/')) {
-    throw new Error('Ese archivo no es una imagen. Elegí una foto.');
+    throw new Error(tr('Ese archivo no es una imagen. Elegí una foto.'));
   }
   const img = await cargar(archivo);
   const lado = Math.min(img.naturalWidth, img.naturalHeight);
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = 128;
   const ctx = lienzo.getContext('2d');
-  if (!ctx || !lado) throw new Error('No se pudo leer esa imagen. Probá con otra (JPG o PNG).');
+  if (!ctx || !lado) throw new Error(tr('No se pudo leer esa imagen. Probá con otra (JPG o PNG).'));
   ctx.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, 128, 128);
   const blob = await new Promise<Blob | null>((r) => lienzo.toBlob((b) => r(b), 'image/png'));
-  if (!blob) throw new Error('No se pudo preparar la imagen.');
+  if (!blob) throw new Error(tr('No se pudo preparar la imagen.'));
   return blob;
 }
 

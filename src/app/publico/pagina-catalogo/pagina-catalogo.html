@@ -11,22 +11,22 @@
   <app-armador />
 
   @if (actual.productos().length && actual.gustos().length) {
-    <h2 class="catalogo__otros">Postres y más</h2>
+    <h2 class="catalogo__otros">{{ 'Postres y más' | tr }}</h2>
   }
 
   <!-- Filtro por categoría (solo si hay más de una) -->
   @if (categorias().length > 1) {
-    <div class="catalogo__filtros" role="group" aria-label="Filtrar por categoría">
-      <button type="button" class="chip" [class.chip--activo]="categoria() === ''" (click)="categoria.set('')">Todo</button>
+    <div class="catalogo__filtros" role="group" [attr.aria-label]="'Filtrar por categoría' | tr">
+      <button type="button" class="chip" [class.chip--activo]="categoria() === ''" (click)="categoria.set('')">{{ 'Todo' | tr }}</button>
       @for (c of categorias(); track c) {
-        <button type="button" class="chip" [class.chip--activo]="categoria() === c" (click)="categoria.set(c)">{{ c }}</button>
+        <button type="button" class="chip" [class.chip--activo]="categoria() === c" (click)="categoria.set(c)">{{ c | tr }}</button>
       }
     </div>
   }
 
   @for (grupo of grupos(); track grupo.nombre) {
     @if (grupo.nombre && grupos().length > 1) {
-      <h3 class="catalogo__categoria">{{ grupo.nombre }}</h3>
+      <h3 class="catalogo__categoria">{{ grupo.nombre | tr }}</h3>
     }
     <div class="catalogo__grilla">
       @for (item of grupo.items; track item.id) {
@@ -35,6 +35,6 @@
     </div>
   }
   @if (!actual.items().length) {
-    <p class="nota">Todavía no hay {{ t.item_plural }} cargados. Volvé pronto o escribinos por WhatsApp.</p>
+    <p class="nota">{{ 'Todavía no hay productos cargados. Volvé pronto o escribinos por WhatsApp.' | tr }}</p>
   }
 </section>

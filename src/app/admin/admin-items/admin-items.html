@@ -1,33 +1,33 @@
 @let n = actual.negocio();
 
 <div class="cabecera">
-  <h1>{{ seccion.titulo }}</h1>
-  <a class="boton boton--primario" [routerLink]="actual.enlace(seccion.ruta + '/nuevo')">+ Agregar {{ seccion.singular }}</a>
+  <h1>{{ seccion.titulo | tr }}</h1>
+  <a class="boton boton--primario" [routerLink]="actual.enlace(seccion.ruta + '/nuevo')">+ {{ seccion.agregar | tr }}</a>
 </div>
-<p class="seccion__ayuda">{{ seccion.ayuda }}</p>
+<p class="seccion__ayuda">{{ seccion.ayuda | tr }}</p>
 
 <div class="pastillas">
   <button type="button" class="chip" [class.chip--activo]="!verPapelera()" (click)="verPapelera.set(false)">
-    En mi página ({{ activos().length }})
+    {{ 'En mi página' | tr }} ({{ activos().length }})
   </button>
   <button type="button" class="chip" [class.chip--activo]="verPapelera()" (click)="verPapelera.set(true)">
-    Papelera ({{ papelera().length }})
+    {{ 'Papelera' | tr }} ({{ papelera().length }})
   </button>
 </div>
 
 @if (cargando()) {
-  <div class="cargando">Cargando…</div>
+  <div class="cargando">{{ 'Cargando…' | tr }}</div>
 } @else if (!verPapelera()) {
   @if (seccion.clase === 'gusto' && activos().length > 8) {
-    <label class="solo-lectores" for="buscar-gusto">Buscar un gusto</label>
-    <input id="buscar-gusto" class="entrada buscar" type="search" placeholder="Buscar un gusto" autocomplete="off"
+    <label class="solo-lectores" for="buscar-gusto">{{ 'Buscar un gusto' | tr }}</label>
+    <input id="buscar-gusto" class="entrada buscar" type="search" [placeholder]="'Buscar un gusto' | tr" autocomplete="off"
            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
   }
   @if (seccion.clase === 'gusto' && (cuantosPoco() || cuantosTerminados() || filtro() !== 'todos')) {
-    <div class="pastillas" role="group" aria-label="Filtrar gustos">
-      <button type="button" class="chip" [class.chip--activo]="filtro() === 'todos'" (click)="filtro.set('todos')">Todos</button>
-      <button type="button" class="chip" [class.chip--activo]="filtro() === 'poco'" (click)="filtro.set('poco')">Queda poco ({{ cuantosPoco() }})</button>
-      <button type="button" class="chip" [class.chip--activo]="filtro() === 'terminado'" (click)="filtro.set('terminado')">Se terminaron ({{ cuantosTerminados() }})</button>
+    <div class="pastillas" role="group" [attr.aria-label]="'Filtrar gustos' | tr">
+      <button type="button" class="chip" [class.chip--activo]="filtro() === 'todos'" (click)="filtro.set('todos')">{{ 'Todos' | tr }}</button>
+      <button type="button" class="chip" [class.chip--activo]="filtro() === 'poco'" (click)="filtro.set('poco')">{{ 'Queda poco' | tr }} ({{ cuantosPoco() }})</button>
+      <button type="button" class="chip" [class.chip--activo]="filtro() === 'terminado'" (click)="filtro.set('terminado')">{{ 'Se terminaron' | tr }} ({{ cuantosTerminados() }})</button>
     </div>
   }
   <ul class="lista">
@@ -42,29 +42,29 @@
         </div>
 
         <div class="fila__texto">
-          <strong class="fila__nombre">{{ item.nombre }}</strong>
+          <strong class="fila__nombre">{{ item.nombre | tr }}</strong>
           <span class="suave">
             @if (seccion.clase !== 'gusto') {
-              @if (item.precio !== null) { {{ item.precio | precio: n?.moneda }} } @else { Sin precio }
+              @if (item.precio !== null) { {{ item.precio | precio: n?.moneda }} } @else { {{ 'Sin precio' | tr }} }
               @if (detalle(item)) { · }
             }
             {{ detalle(item) }}
           </span>
           <span class="fila__marcas">
-            @if (!item.activo) { <span class="marca marca--gris">Oculto</span> }
-            @if (item.destacado) { <span class="marca">Destacado</span> }
+            @if (!item.activo) { <span class="marca marca--gris">{{ 'Oculto' | tr }}</span> }
+            @if (item.destacado) { <span class="marca">{{ 'Destacado' | tr }}</span> }
           </span>
         </div>
 
         @if (sinFiltro()) {
         <div class="fila__flechas">
-          <button type="button" class="flecha" [disabled]="primero" (click)="mover(item, -1)" [attr.aria-label]="'Subir ' + item.nombre">▲</button>
-          <button type="button" class="flecha" [disabled]="ultimo" (click)="mover(item, 1)" [attr.aria-label]="'Bajar ' + item.nombre">▼</button>
+          <button type="button" class="flecha" [disabled]="primero" (click)="mover(item, -1)" [attr.aria-label]="'Subir {x}' | tr: { x: item.nombre | tr }">▲</button>
+          <button type="button" class="flecha" [disabled]="ultimo" (click)="mover(item, 1)" [attr.aria-label]="'Bajar {x}' | tr: { x: item.nombre | tr }">▼</button>
         </div>
         }
 
         @if (seccion.clase === 'gusto') {
-          <div class="stock" role="group" [attr.aria-label]="'Cuánto queda de ' + item.nombre">
+          <div class="stock" role="group" [attr.aria-label]="'Cuánto queda de {x}' | tr: { x: item.nombre | tr }">
             @for (nivel of niveles(); track nivel.valor) {
               <button type="button" class="stock__boton" [class.stock__boton--activo]="nivelDe(item) === nivel.valor"
                       [attr.aria-pressed]="nivelDe(item) === nivel.valor" (click)="ponerStock(item, nivel.valor)">{{ nivel.texto }}</button>
@@ -74,7 +74,7 @@
 
         @if (seccion.clase === 'gusto') {
           <details class="fila__mas">
-            <summary>Más opciones</summary>
+            <summary>{{ 'Más opciones' | tr }}</summary>
             <ng-container [ngTemplateOutlet]="acciones" [ngTemplateOutletContext]="{ $implicit: item }" />
           </details>
         } @else {
@@ -82,24 +82,24 @@
         }
       </li>
     } @empty {
-      <li class="vacio">{{ sinFiltro() ? seccion.ejemploVacio + ' Tocá “Agregar” para empezar.' : 'No hay ninguno.' }}</li>
+      <li class="vacio">{{ (sinFiltro() ? seccion.vacio : 'No hay ninguno.') | tr }}</li>
     }
   </ul>
 } @else {
-  <p class="nota">Lo que borrás queda acá guardado. Tocá “Restaurar” para que vuelva a tu página.</p>
+  <p class="nota">{{ 'Lo que borrás queda acá guardado. Tocá “Restaurar” para que vuelva a tu página.' | tr }}</p>
   <ul class="lista lista--papelera">
     @for (item of papelera(); track item.id) {
       <li class="fila" [attr.data-item]="item.id">
         <div class="fila__texto">
-          <strong class="fila__nombre">{{ item.nombre }}</strong>
+          <strong class="fila__nombre">{{ item.nombre | tr }}</strong>
           <span class="suave">@if (item.precio !== null) { {{ item.precio | precio: n?.moneda }} }</span>
         </div>
         <div class="fila__acciones acciones">
-          <button type="button" class="boton boton--chico boton--primario" (click)="restaurar(item)">Restaurar</button>
+          <button type="button" class="boton boton--chico boton--primario" (click)="restaurar(item)">{{ 'Restaurar' | tr }}</button>
         </div>
       </li>
     } @empty {
-      <li class="vacio">La papelera está vacía.</li>
+      <li class="vacio">{{ 'La papelera está vacía.' | tr }}</li>
     }
   </ul>
 }
@@ -107,19 +107,19 @@
 <ng-template #acciones let-item>
   <div class="fila__acciones acciones">
     <label class="boton boton--chico" [class.boton--primario]="!item.foto_url">
-      {{ subiendo() === item.id ? 'Subiendo…' : item.foto_url ? 'Cambiar foto' : 'Agregar foto' }}
+      {{ (subiendo() === item.id ? 'Subiendo…' : item.foto_url ? 'Cambiar foto' : 'Agregar foto') | tr }}
       <input class="solo-lectores" type="file" accept="image/*" data-prueba="foto-lista" [disabled]="!!subiendo()"
-             [attr.aria-label]="'Foto de ' + item.nombre" (change)="ponerFoto(item, $event)" />
+             [attr.aria-label]="'Foto de {x}' | tr: { x: item.nombre | tr }" (change)="ponerFoto(item, $event)" />
     </label>
-    <a class="boton boton--chico" [routerLink]="actual.enlace(seccion.ruta + '/' + item.id)">Editar</a>
+    <a class="boton boton--chico" [routerLink]="actual.enlace(seccion.ruta + '/' + item.id)">{{ 'Editar' | tr }}</a>
     @if (seccion.clase !== 'gusto') {
       <button type="button" class="boton boton--chico" (click)="alternarDestacado(item)">
-        {{ item.destacado ? 'Quitar destacado' : 'Destacar' }}
+        {{ (item.destacado ? 'Quitar destacado' : 'Destacar') | tr }}
       </button>
     }
     <button type="button" class="boton boton--chico" (click)="alternarVisible(item)">
-      {{ item.activo ? 'Ocultar' : 'Mostrar' }}
+      {{ (item.activo ? 'Ocultar' : 'Mostrar') | tr }}
     </button>
-    <button type="button" class="boton boton--chico boton--peligro" (click)="mandarAPapelera(item)">Borrar</button>
+    <button type="button" class="boton boton--chico boton--peligro" (click)="mandarAPapelera(item)">{{ 'Borrar' | tr }}</button>
   </div>
 </ng-template>

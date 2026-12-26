@@ -89,7 +89,7 @@ function leerEjemplos(sql: string, rubros: Fila[]): { negocios: Fila[]; items: F
       logo_url: null, favicon_url: null, portada_url: null, usar_iniciales: true,
       color_primario: rubro.paleta.primario ?? '#b5536c',
       fondo_tipo: 'color', fondo_color: rubro.paleta.fondo ?? '#fffaf5',
-      fondo_imagen_url: null, fondo_imagen_tono: null, fondo_ajuste: 'rellenar', fondo_suavizado: 40,
+      fondo_imagen_url: null, fondo_imagen_tono: null, fondo_ajuste: 'rellenar', fondo_suavizado: 40, idioma: 'es',
       direccion: 'Calle Falsa 123', localidad: 'Ciudad Ejemplo', maps_url: '',
       telefono: '11 0000-0000', whatsapp: '5491100000000', instagram: 'negocio.de.ejemplo', facebook: '',
       moneda: '$', mostrar_precios: true, zona_horaria: 'America/Argentina/Buenos_Aires',

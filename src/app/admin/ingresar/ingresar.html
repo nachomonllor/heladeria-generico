@@ -1,20 +1,20 @@
 <main class="panel ingreso">
   <form class="ingreso__caja" (ngSubmit)="enviar()" novalidate>
-    <p class="suave">Panel del dueño</p>
-    <h1>{{ actual.negocio()?.nombre ?? 'Ingresar' }}</h1>
+    <p class="suave">{{ 'Panel del dueño' | tr }}</p>
+    <h1>{{ (actual.nombre() || 'Ingresar') | tr }}</h1>
 
     <div class="campo">
-      <label for="email">Email</label>
+      <label for="email">{{ 'Email' | tr }}</label>
       <input id="email" class="entrada" type="email" name="email" autocomplete="username" inputmode="email" [(ngModel)]="email" />
     </div>
 
     <div class="campo">
-      <label for="clave">Contraseña</label>
+      <label for="clave">{{ 'Contraseña' | tr }}</label>
       <input id="clave" class="entrada" [type]="verClave() ? 'text' : 'password'" name="clave" autocomplete="current-password"
              [(ngModel)]="clave" />
       <label class="ingreso__ver">
         <input type="checkbox" name="ver" [checked]="verClave()" (change)="verClave.set(!verClave())" />
-        Mostrar la contraseña
+        {{ 'Mostrar la contraseña' | tr }}
       </label>
     </div>
 
@@ -23,8 +23,8 @@
     }
 
     <button type="submit" class="boton boton--primario boton--ancho" [disabled]="ocupado()">
-      {{ ocupado() ? 'Entrando…' : 'Entrar' }}
+      {{ (ocupado() ? 'Entrando…' : 'Entrar') | tr }}
     </button>
-    <a class="ingreso__volver" [routerLink]="inicio">← Volver a la página</a>
+    <a class="ingreso__volver" [routerLink]="inicio">{{ '← Volver a la página' | tr }}</a>
   </form>
 </main>

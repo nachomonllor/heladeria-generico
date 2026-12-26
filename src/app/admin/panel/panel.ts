@@ -1,3 +1,5 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
 import { Component, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -15,7 +17,7 @@ import { SECCIONES } from '../secciones';
  */
 @Component({
   selector: 'app-panel',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [TrPipe, RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './panel.html',
   styleUrl: './panel.scss',
 })
@@ -34,7 +36,7 @@ export class Panel {
     effect(() => {
       const n = this.actual.negocio();
       if (!n) return;
-      this.titulo.setTitle(`Panel · ${n.nombre}`);
+      this.titulo.setTitle(`${tr('Panel')} · ${this.actual.nombre()}`);
       ponerFavicon(n);
       this.registro.anotar('entro_panel');
     });

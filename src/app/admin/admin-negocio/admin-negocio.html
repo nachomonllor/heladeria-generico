@@ -1,42 +1,41 @@
-@let t = actual.textos();
 
 <div class="cabecera">
-  <h1>Mi negocio</h1>
+  <h1>{{ 'Mi negocio' | tr }}</h1>
 </div>
 
 <form (ngSubmit)="guardar()" novalidate>
   <!-- Datos y contacto -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Datos y contacto</h2>
+    <h2 class="seccion__titulo">{{ 'Datos y contacto' | tr }}</h2>
     <div class="campo">
-      <label for="nombre">Nombre del negocio</label>
+      <label for="nombre">{{ 'Nombre del negocio' | tr }}</label>
       <input id="nombre" class="entrada" type="text" name="nombre" maxlength="120" [(ngModel)]="nombre" />
     </div>
     <div class="fila">
       <div class="campo">
-        <label for="whatsapp">WhatsApp donde llegan los {{ t.solicitud_plural }}</label>
+        <label for="whatsapp">{{ 'WhatsApp donde llegan los pedidos' | tr }}</label>
         <input id="whatsapp" class="entrada" type="tel" name="whatsapp" maxlength="40" inputmode="tel" [(ngModel)]="whatsapp" />
-        <span class="campo__ayuda">Con el código del país, todo junto. En Argentina: 54 9 + código de área + número.</span>
+        <span class="campo__ayuda">{{ 'Con el código del país, todo junto. En Argentina: 54 9 + código de área + número.' | tr }}</span>
       </div>
       <div class="campo">
-        <label for="telefono">Teléfono para mostrar</label>
+        <label for="telefono">{{ 'Teléfono para mostrar' | tr }}</label>
         <input id="telefono" class="entrada" type="tel" name="telefono" maxlength="40" [(ngModel)]="telefono" />
       </div>
     </div>
     <div class="fila">
       <div class="campo">
-        <label for="direccion">Dirección</label>
+        <label for="direccion">{{ 'Dirección' | tr }}</label>
         <input id="direccion" class="entrada" type="text" name="direccion" maxlength="200" [(ngModel)]="direccion" />
       </div>
       <div class="campo">
-        <label for="localidad">Localidad</label>
+        <label for="localidad">{{ 'Localidad' | tr }}</label>
         <input id="localidad" class="entrada" type="text" name="localidad" maxlength="120" [(ngModel)]="localidad" />
       </div>
     </div>
     <div class="campo">
-      <label for="maps">Link de Google Maps (opcional)</label>
+      <label for="maps">{{ 'Link de Google Maps (opcional)' | tr }}</label>
       <input id="maps" class="entrada" type="url" name="maps" maxlength="500" [(ngModel)]="mapsUrl" />
-      <span class="campo__ayuda">Si lo dejás vacío, el botón “Abrir en Google Maps” busca tu dirección.</span>
+      <span class="campo__ayuda">{{ 'Si lo dejás vacío, el botón “Abrir en Google Maps” busca tu dirección.' | tr }}</span>
     </div>
     <div class="fila">
       <div class="campo">
@@ -52,46 +51,46 @@
 
   <!-- Foto grande del inicio -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Foto grande del inicio</h2>
-    <p class="seccion__ayuda">Es lo primero que se ve al entrar a tu página. Poné tu mejor helado o el frente del local.</p>
+    <h2 class="seccion__titulo">{{ 'Foto grande del inicio' | tr }}</h2>
+    <p class="seccion__ayuda">{{ 'Es lo primero que se ve al entrar a tu página. Poné tu mejor helado o el frente del local.' | tr }}</p>
     <div class="portada" data-prueba="vista-portada">
       @if (portadaUrl()) {
-        <img [src]="portadaUrl()" alt="Foto grande del inicio" />
+        <img [src]="portadaUrl()" [attr.alt]="'Foto grande del inicio' | tr" />
       } @else {
         <app-figura [semilla]="actual.negocio()?.slug ?? ''" />
       }
     </div>
     <div class="acciones">
       <label class="boton boton--chico" [class.boton--primario]="!portadaUrl()">
-        {{ subiendoPortada() ? 'Subiendo…' : portadaUrl() ? 'Cambiar foto' : 'Agregar foto' }}
+        {{ (subiendoPortada() ? 'Subiendo…' : portadaUrl() ? 'Cambiar foto' : 'Agregar foto') | tr }}
         <input class="solo-lectores" type="file" accept="image/*" data-prueba="portada" [disabled]="subiendoPortada()"
                (change)="elegirPortada($event)" />
       </label>
       @if (portadaUrl()) {
-        <button type="button" class="boton boton--chico boton--borde" (click)="portadaUrl.set(null)">Quitar foto</button>
+        <button type="button" class="boton boton--chico boton--borde" (click)="portadaUrl.set(null)">{{ 'Quitar foto' | tr }}</button>
       }
     </div>
-    <span class="campo__ayuda">Si no ponés ninguna, se ve el dibujo con tu color.</span>
+    <span class="campo__ayuda">{{ 'Si no ponés ninguna, se ve el dibujo con tu color.' | tr }}</span>
   </section>
 
   <!-- Logo -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Logo</h2>
-    <p class="seccion__ayuda">Se ve arriba de tu página, al lado del nombre.</p>
+    <h2 class="seccion__titulo">{{ 'Logo' | tr }}</h2>
+    <p class="seccion__ayuda">{{ 'Se ve arriba de tu página, al lado del nombre.' | tr }}</p>
     <div class="logo">
-      <app-logo-negocio [nombre]="nombre() || 'Negocio'" [logoUrl]="logoUrl()" [usarIniciales]="usarIniciales() || !logoUrl()" [tamano]="76" />
+      <app-logo-negocio [nombre]="nombre() || ('Negocio' | tr)" [logoUrl]="logoUrl()" [usarIniciales]="usarIniciales() || !logoUrl()" [tamano]="76" />
       <div class="acciones">
         <label class="boton boton--chico">
-          {{ subiendo() ? 'Subiendo…' : logoUrl() ? 'Cambiar imagen' : 'Subir una imagen' }}
+          {{ (subiendo() ? 'Subiendo…' : logoUrl() ? 'Cambiar imagen' : 'Subir una imagen') | tr }}
           <input class="solo-lectores" type="file" accept="image/*" data-prueba="logo" [disabled]="subiendo()" (change)="elegirLogo($event)" />
         </label>
         @if (logoUrl()) {
           <label class="interruptor">
             <input type="checkbox" name="usarIniciales" [(ngModel)]="usarIniciales" />
-            Usar las iniciales en vez de la imagen
+            {{ 'Usar las iniciales en vez de la imagen' | tr }}
           </label>
         } @else {
-          <span class="campo__ayuda">Mientras no subas una imagen, se usan las iniciales del nombre.</span>
+          <span class="campo__ayuda">{{ 'Mientras no subas una imagen, se usan las iniciales del nombre.' | tr }}</span>
         }
       </div>
     </div>
@@ -99,51 +98,51 @@
 
   <!-- Favicon -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Ícono de la pestaña (favicon)</h2>
-    <p class="seccion__ayuda">Es el dibujito que aparece en la pestaña del navegador, al lado del nombre. Así se va a ver:</p>
+    <h2 class="seccion__titulo">{{ 'Ícono de la pestaña (favicon)' | tr }}</h2>
+    <p class="seccion__ayuda">{{ 'Es el dibujito que aparece en la pestaña del navegador, al lado del nombre. Así se va a ver:' | tr }}</p>
     <div class="pestana" data-prueba="vista-favicon">
-      <img [src]="vistaFavicon()" alt="Ícono de la pestaña" />
-      <span>{{ nombre() || 'Negocio' }}</span>
+      <img [src]="vistaFavicon()" [attr.alt]="'Ícono de la pestaña' | tr" />
+      <span>{{ (nombre() || 'Negocio') | tr }}</span>
     </div>
     <div class="acciones">
       <label class="boton boton--chico">
-        {{ subiendoFavicon() ? 'Subiendo…' : faviconUrl() ? 'Cambiar ícono' : 'Elegir otro ícono' }}
+        {{ (subiendoFavicon() ? 'Subiendo…' : faviconUrl() ? 'Cambiar ícono' : 'Elegir otro ícono') | tr }}
         <input class="solo-lectores" type="file" accept="image/*" data-prueba="favicon" [disabled]="subiendoFavicon()"
                (change)="elegirFavicon($event)" />
       </label>
       @if (faviconUrl()) {
-        <button type="button" class="boton boton--chico boton--borde" (click)="faviconUrl.set(null)">Quitar</button>
+        <button type="button" class="boton boton--chico boton--borde" (click)="faviconUrl.set(null)">{{ 'Quitar' | tr }}</button>
       }
     </div>
     <span class="campo__ayuda">
-      Queda mejor una imagen cuadrada y simple. Si no elegís ninguna, se usa tu logo o las iniciales.
+      {{ 'Queda mejor una imagen cuadrada y simple. Si no elegís ninguna, se usa tu logo o las iniciales.' | tr }}
     </span>
   </section>
 
   <!-- Precios -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Precios</h2>
+    <h2 class="seccion__titulo">{{ 'Precios' | tr }}</h2>
     <div class="campo">
-      <label for="moneda">Moneda</label>
+      <label for="moneda">{{ 'Moneda' | tr }}</label>
       <select id="moneda" class="entrada" name="moneda" [(ngModel)]="moneda">
         @for (m of monedas; track m.simbolo) {
-          <option [value]="m.simbolo">{{ m.nombre }}</option>
+          <option [value]="m.simbolo">{{ m.nombre | tr }}</option>
         }
       </select>
     </div>
     <label class="interruptor">
       <input type="checkbox" name="mostrarPrecios" [(ngModel)]="mostrarPrecios" />
-      Mostrar los precios en mi página
+      {{ 'Mostrar los precios en mi página' | tr }}
     </label>
   </section>
 
   <!-- Textos de cada sección -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Textos de mi página</h2>
-    <p class="seccion__ayuda">Si dejás un campo vacío, se usa el texto sugerido que se ve en gris.</p>
+    <h2 class="seccion__titulo">{{ 'Textos de mi página' | tr }}</h2>
+    <p class="seccion__ayuda">{{ 'Si dejás un campo vacío, se usa el texto sugerido que se ve en gris.' | tr }}</p>
     @for (campo of camposDeTexto; track campo.clave) {
       <div class="campo">
-        <label [for]="'texto-' + campo.clave">{{ campo.etiqueta }}</label>
+        <label [for]="'texto-' + campo.clave">{{ campo.etiqueta | tr }}</label>
         @if (campo.largo) {
           <textarea class="entrada" [id]="'texto-' + campo.clave" [name]="'texto-' + campo.clave" maxlength="600"
                     [placeholder]="sugeridos()[campo.clave]" [value]="textos()[campo.clave] ?? ''"
@@ -159,57 +158,57 @@
 
   <!-- Horarios -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Horarios</h2>
+    <h2 class="seccion__titulo">{{ 'Horarios' | tr }}</h2>
     @for (h of horarios(); track $index) {
       <div class="par">
-        <input class="entrada" type="text" maxlength="60" placeholder="Lunes a viernes" [attr.aria-label]="'Días, fila ' + ($index + 1)"
+        <input class="entrada" type="text" maxlength="60" [placeholder]="'Lunes a viernes' | trHorario" [attr.aria-label]="'Días, fila {n}' | tr: { n: $index + 1 }"
                [value]="h.dias" (input)="cambiarHorario($index, 'dias', $any($event.target).value)" />
-        <input class="entrada" type="text" maxlength="60" placeholder="9 a 18 h" [attr.aria-label]="'Horario, fila ' + ($index + 1)"
+        <input class="entrada" type="text" maxlength="60" [placeholder]="'9 a 18 h' | trHorario" [attr.aria-label]="'Horario, fila {n}' | tr: { n: $index + 1 }"
                [value]="h.horas" (input)="cambiarHorario($index, 'horas', $any($event.target).value)" />
-        <button type="button" class="boton boton--chico" (click)="quitarHorario($index)" [attr.aria-label]="'Quitar fila ' + ($index + 1)">Quitar</button>
+        <button type="button" class="boton boton--chico" (click)="quitarHorario($index)" [attr.aria-label]="'Quitar fila {n}' | tr: { n: $index + 1 }">{{ 'Quitar' | tr }}</button>
       </div>
     }
-    <button type="button" class="boton boton--chico boton--borde" (click)="agregarHorario()">+ Agregar horario</button>
+    <button type="button" class="boton boton--chico boton--borde" (click)="agregarHorario()">{{ '+ Agregar horario' | tr }}</button>
   </section>
 
   <!-- Preguntas frecuentes -->
   <section class="seccion">
-    <h2 class="seccion__titulo">Preguntas frecuentes</h2>
-    <p class="seccion__ayuda">Las dudas que siempre te preguntan, ya respondidas.</p>
+    <h2 class="seccion__titulo">{{ 'Preguntas frecuentes' | tr }}</h2>
+    <p class="seccion__ayuda">{{ 'Las dudas que siempre te preguntan, ya respondidas.' | tr }}</p>
     @for (p of preguntas(); track $index) {
       <div class="pregunta">
-        <input class="entrada" type="text" maxlength="200" placeholder="Pregunta" [attr.aria-label]="'Pregunta ' + ($index + 1)"
+        <input class="entrada" type="text" maxlength="200" [placeholder]="'Pregunta' | tr" [attr.aria-label]="'Pregunta {n}' | tr: { n: $index + 1 }"
                [value]="p.pregunta" (input)="cambiarPregunta($index, 'pregunta', $any($event.target).value)" />
-        <textarea class="entrada" maxlength="600" placeholder="Respuesta" [attr.aria-label]="'Respuesta ' + ($index + 1)"
+        <textarea class="entrada" maxlength="600" [placeholder]="'Respuesta' | tr" [attr.aria-label]="'Respuesta {n}' | tr: { n: $index + 1 }"
                   [value]="p.respuesta" (input)="cambiarPregunta($index, 'respuesta', $any($event.target).value)"></textarea>
-        <button type="button" class="boton boton--chico" (click)="quitarPregunta($index)">Quitar pregunta</button>
+        <button type="button" class="boton boton--chico" (click)="quitarPregunta($index)">{{ 'Quitar pregunta' | tr }}</button>
       </div>
     }
-    <button type="button" class="boton boton--chico boton--borde" (click)="agregarPregunta()">+ Agregar pregunta</button>
+    <button type="button" class="boton boton--chico boton--borde" (click)="agregarPregunta()">{{ '+ Agregar pregunta' | tr }}</button>
   </section>
 
   <div class="guardar">
     <button type="submit" class="boton boton--primario boton--ancho" [disabled]="guardando() || subiendo() || subiendoFavicon() || subiendoPortada()">
-      {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+      {{ (guardando() ? 'Guardando…' : 'Guardar cambios') | tr }}
     </button>
   </div>
 </form>
 
 <!-- Versiones anteriores de los datos del negocio -->
 <section class="seccion" data-prueba="versiones-negocio">
-  <h2 class="seccion__titulo">Versiones anteriores</h2>
-  <p class="seccion__ayuda">Cada vez que guardás, queda guardado cómo estaba antes (datos, textos, horarios y también la apariencia).</p>
+  <h2 class="seccion__titulo">{{ 'Versiones anteriores' | tr }}</h2>
+  <p class="seccion__ayuda">{{ 'Cada vez que guardás, queda guardado cómo estaba antes (datos, textos, horarios y también la apariencia).' | tr }}</p>
   <div class="versiones">
     @for (v of versiones(); track v.id) {
       <div class="version">
         <div class="version__datos">
-          <strong>{{ nombreDe(v) }}</strong>
-          <span class="suave">Como estaba el {{ momento(v.creado_en) }}</span>
+          <strong>{{ nombreDe(v) | tr }}</strong>
+          <span class="suave">{{ 'Como estaba el {x}' | tr: { x: momento(v.creado_en) } }}</span>
         </div>
-        <button type="button" class="boton boton--chico boton--borde" (click)="usarVersion(v)">Usar esta versión</button>
+        <button type="button" class="boton boton--chico boton--borde" (click)="usarVersion(v)">{{ 'Usar esta versión' | tr }}</button>
       </div>
     } @empty {
-      <p class="suave">Todavía no hay versiones anteriores.</p>
+      <p class="suave">{{ 'Todavía no hay versiones anteriores.' | tr }}</p>
     }
   </div>
 </section>

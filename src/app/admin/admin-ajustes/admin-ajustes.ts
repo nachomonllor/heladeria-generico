@@ -1,4 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { TrPipe } from '../../idiomas/tr.pipe';
+import { tr } from '../../idiomas/idioma';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Avisos } from '../../nucleo/avisos';
 import { NegocioActual } from '../../nucleo/negocio-actual';
@@ -6,8 +8,6 @@ import { Autenticacion, Repositorio } from '../../nucleo/repositorio';
 import { aBase64Url, copiarTexto } from '../../nucleo/utilidades';
 import { descargarRespaldo, leerRespaldo, restaurarRespaldo } from '../respaldo';
 
-/** Palabra que hay que escribir para confirmar una acción masiva. */
-const PALABRA = 'BORRAR';
 
 /**
  * Ajustes: contraseña, respaldos, acciones masivas y link de acceso directo.
@@ -19,7 +19,7 @@ const PALABRA = 'BORRAR';
  */
 @Component({
   selector: 'app-admin-ajustes',
-  imports: [FormsModule],
+  imports: [TrPipe, FormsModule],
   templateUrl: './admin-ajustes.html',
   styleUrl: './admin-ajustes.scss',
 })
@@ -29,7 +29,8 @@ export class AdminAjustes {
   private readonly repo = inject(Repositorio);
   private readonly avisos = inject(Avisos);
 
-  protected readonly palabra = PALABRA;
+  /** Palabra para confirmar, en el idioma del panel. */
+  protected readonly palabra = computed(() => tr('BORRAR'));
 
   // Contraseña
   protected readonly claveNueva = signal('');
@@ -53,11 +54,11 @@ export class AdminAjustes {
 
   async cambiarClave(): Promise<void> {
     if (this.claveNueva().length < 8) {
-      this.avisos.error(null, 'La contraseña nueva tiene que tener al menos 8 letras o números.');
+      this.avisos.error(null, tr('La contraseña nueva tiene que tener al menos 8 letras o números.'));
       return;
     }
     if (this.claveNueva() !== this.claveRepetida()) {
-      this.avisos.error(null, 'Las dos contraseñas no son iguales. Escribilas de nuevo.');
+      this.avisos.error(null, tr('Las dos contraseñas no son iguales. Escribilas de nuevo.'));
       return;
     }
     this.cambiandoClave.set(true);
@@ -66,7 +67,7 @@ export class AdminAjustes {
       this.claveNueva.set('');
       this.claveRepetida.set('');
       this.enlaceDirecto.set('');
-      this.avisos.bien('Contraseña cambiada. Si tenías un link de acceso directo, dejó de funcionar.');
+      this.avisos.bien(tr('Contraseña cambiada. Si tenías un link de acceso directo, dejó de funcionar.'));
     } catch (e) {
       this.avisos.error(e);
     } finally {
@@ -82,9 +83,9 @@ export class AdminAjustes {
     this.ocupadoRespaldo.set(true);
     try {
       const nombre = await descargarRespaldo(this.repo, n);
-      this.avisos.bien(`Respaldo descargado: ${nombre}`);
+      this.avisos.bien(tr('Respaldo descargado: {x}', { x: nombre }));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo armar el respaldo.');
+      this.avisos.error(e, tr('No se pudo armar el respaldo.'));
     } finally {
       this.ocupadoRespaldo.set(false);
     }
@@ -101,9 +102,9 @@ export class AdminAjustes {
       const respaldo = leerRespaldo(await archivo.text());
       const resultado = await restaurarRespaldo(this.repo, n, respaldo);
       await this.actual.cargar(n.slug, true);
-      this.avisos.bien(`Respaldo restaurado: ${resultado.actualizados} actualizados y ${resultado.creados} recuperados.`);
+      this.avisos.bien(tr('Respaldo restaurado: {n} actualizados y {c} recuperados.', { n: resultado.actualizados, c: resultado.creados }));
     } catch (e) {
-      this.avisos.error(e, 'No se pudo restaurar el respaldo.');
+      this.avisos.error(e, tr('No se pudo restaurar el respaldo.'));
     } finally {
       this.ocupadoRespaldo.set(false);
     }
@@ -124,7 +125,7 @@ export class AdminAjustes {
   async ejecutar(): Promise<void> {
     const n = this.actual.negocio();
     const accion = this.accion();
-    if (!n || !accion || this.confirmacion() !== PALABRA || this.ejecutando()) return;
+    if (!n || !accion || this.confirmacion() !== this.palabra() || this.ejecutando()) return;
     this.ejecutando.set(true);
     try {
       // 1) Respaldo automático ANTES de tocar nada.
@@ -144,7 +145,7 @@ export class AdminAjustes {
         cuantos = pedidos.length;
       }
       this.cancelar();
-      this.avisos.bien(`Listo: ${cuantos} a la papelera. Se descargó un respaldo antes, y los podés restaurar uno por uno.`);
+      this.avisos.bien(tr('Listo: {n} a la papelera. Se descargó un respaldo antes, y los podés restaurar uno por uno.', { n: cuantos }));
     } catch (e) {
       this.avisos.error(e);
     } finally {
@@ -162,7 +163,7 @@ export class AdminAjustes {
   async generarEnlace(): Promise<void> {
     const email = this.auth.usuario()?.email ?? '';
     if (!email || !this.claveActual()) {
-      this.avisos.error(null, 'Escribí tu contraseña actual para armar el link.');
+      this.avisos.error(null, tr('Escribí tu contraseña actual para armar el link.'));
       return;
     }
     this.generando.set(true);
@@ -172,14 +173,14 @@ export class AdminAjustes {
       this.enlaceDirecto.set(`${location.origin}${this.actual.enlace('admin/ingresar')}#acceso=${codigo}`);
       this.claveActual.set('');
     } catch {
-      this.avisos.error(null, 'Esa no es tu contraseña actual.');
+      this.avisos.error(null, tr('Esa no es tu contraseña actual.'));
     } finally {
       this.generando.set(false);
     }
   }
 
   async copiarEnlace(): Promise<void> {
-    if (await copiarTexto(this.enlaceDirecto())) this.avisos.bien('Link copiado.');
-    else this.avisos.error(null, 'No se pudo copiar. Mantené apretado el link para copiarlo.');
+    if (await copiarTexto(this.enlaceDirecto())) this.avisos.bien(tr('Link copiado.'));
+    else this.avisos.error(null, tr('No se pudo copiar. Mantené apretado el link para copiarlo.'));
   }
 }

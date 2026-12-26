@@ -1,3 +1,4 @@
+import { TrPipe } from '../../idiomas/tr.pipe';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PrecioPipe } from '../../compartido/precio.pipe';
@@ -8,7 +9,7 @@ import { NegocioActual } from '../../nucleo/negocio-actual';
 /** Renglón del menú: nombre, descripción, precio y "Agregar" (o "Armar" si es un tamaño). */
 @Component({
   selector: 'app-tarjeta-item',
-  imports: [PrecioPipe, RouterLink],
+  imports: [TrPipe, PrecioPipe, RouterLink],
   templateUrl: './tarjeta-item.html',
   styleUrl: './tarjeta-item.scss',
 })

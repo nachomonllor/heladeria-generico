@@ -49,6 +49,7 @@ const rutasDeNegocio: Routes = [
       { path: 'apariencia', loadComponent: () => import('./admin/admin-apariencia/admin-apariencia').then((m) => m.AdminApariencia) },
       { path: 'resumen', loadComponent: () => import('./admin/admin-resumen/admin-resumen').then((m) => m.AdminResumen) },
       { path: 'ajustes', loadComponent: () => import('./admin/admin-ajustes/admin-ajustes').then((m) => m.AdminAjustes) },
+      { path: 'idioma', loadComponent: () => import('./admin/admin-idioma/admin-idioma').then((m) => m.AdminIdioma) },
       { path: 'ayuda', loadComponent: () => import('./admin/admin-ayuda/admin-ayuda').then((m) => m.AdminAyuda) },
     ],
   },
