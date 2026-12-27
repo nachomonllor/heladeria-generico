@@ -51,7 +51,7 @@ export class AdminItemFicha {
   protected readonly destacado = signal(false);
 
   protected readonly versiones = signal<Version[]>([]);
-  /** Categorías que ya usa el negocio, para sugerirlas al escribir. */
+  /** Categorías que ya usa el negocio, para elegirlas con un toque. */
   protected readonly categorias = computed(() => [...new Set(this.actual.items().filter((i) => i.clase === this.seccion.clase).map((i) => i.categoria).filter(Boolean))]);
 
   protected readonly momento = formatearMomento;

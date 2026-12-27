@@ -62,13 +62,17 @@
       <div class="fila">
         <div class="campo">
           <label for="categoria">{{ 'Categoría' | tr }}</label>
-          <input id="categoria" class="entrada" type="text" name="categoria" maxlength="60" list="categorias-usadas" [(ngModel)]="categoria" />
-          <datalist id="categorias-usadas">
-            @for (cat of categorias(); track cat) {
-              <option [value]="cat"></option>
-            }
-          </datalist>
-          <span class="campo__ayuda">{{ 'Sirve para agruparlos en tu página.' | tr }}</span>
+          <input id="categoria" class="entrada" type="text" name="categoria" maxlength="60" [(ngModel)]="categoria" />
+          @if (categorias().length) {
+            <!-- Las que ya usa, a la vista: una lista que se abre al escribir no la encuentra nadie. -->
+            <div class="acciones" data-prueba="categorias">
+              @for (cat of categorias(); track cat) {
+                <button type="button" class="chip" [class.chip--activo]="categoria().trim() === cat"
+                        [attr.aria-pressed]="categoria().trim() === cat" (click)="categoria.set(cat)">{{ cat | tr }}</button>
+              }
+            </div>
+          }
+          <span class="campo__ayuda">{{ (categorias().length ? 'Tocá una, o escribí una nueva. Sirve para agruparlos en tu página.' : 'Sirve para agruparlos en tu página.') | tr }}</span>
         </div>
       </div>
     }

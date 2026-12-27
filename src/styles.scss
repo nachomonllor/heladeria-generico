@@ -208,6 +208,7 @@ textarea.entrada {
 .fila {
   display: grid;
   gap: 0 1rem;
+  align-items: start; // si uno tiene aclaración abajo, el otro no se estira
 
   @media (min-width: 640px) {
     grid-template-columns: 1fr 1fr;

@@ -5,6 +5,7 @@ import { Traduccion } from './idioma';
 export default {
   textos: {
     '+ Agregar algo más': '+ Add something else',
+    'Tocá una, o escribí una nueva. Sirve para agruparlos en tu página.': 'Tap one, or type a new one. It groups them on your page.',
     'Todavía no elegiste nada.': 'You haven’t chosen anything yet.',
     // ----- La página y el panel -----
     '(1 pedido)': '(1 order)',

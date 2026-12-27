@@ -245,3 +245,21 @@ for (const { modulo, slug, base } of CASOS) {
     });
   });
 }
+
+test('las categorías que ya usa están a la vista y se eligen con un toque', async ({ page }) => {
+  const sim = await preparar(page);
+  await ingresar(page, sim, 'heladeria');
+  await page.goto('/admin/items/nuevo');
+  const usadas = [...new Set(sim.itemsDe('heladeria').map((i) => i.categoria).filter(Boolean))];
+  const botones = page.locator('[data-prueba="categorias"] button');
+  await expect(botones).toHaveText(usadas as string[]);
+  await botones.last().click();
+  await expect(page.locator('#categoria')).toHaveValue(usadas.at(-1)!);
+  await expect(botones.last()).toHaveAttribute('aria-pressed', 'true');
+  await sinDesborde(page);
+  await page.screenshot({ path: 'pruebas/capturas/categorias.png', fullPage: true });
+  await page.locator('#nombre').fill('Prueba de categoría');
+  await page.locator('button[type="submit"]').click();
+  await expect(page.locator('.cartel')).toBeVisible();
+  expect(sim.itemsDe('heladeria').find((i) => i.nombre === 'Prueba de categoría')!.categoria).toBe(usadas.at(-1));
+});
