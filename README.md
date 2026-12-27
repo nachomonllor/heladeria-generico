@@ -40,6 +40,10 @@ npx ng build
 firebase deploy --only hosting --project <id>
 ```
 
+### Publicación automática
+
+Se trabaja en `dev`. Cada push a `main` compila y publica solo (`.github/workflows/publicar.yml`); si no compila, no se publica. Se ve en la pestaña Actions de GitHub. La llave de Firebase está en los secretos del repositorio, con el nombre `FIREBASE_SERVICE_ACCOUNT_TU_HELADERIA`; se crea una sola vez con `firebase init hosting:github`.
+
 ## Sumar una heladería
 
 Cambiar los 4 datos de `supabase/nueva-heladeria.sql` y correrlo en el SQL Editor. **No hace falta rama, compilar ni deployar.** La página sale con el cartel de "página de muestra" y no se indexa en Google; al final del archivo está lo que hay que correr cuando el dueño acepta.

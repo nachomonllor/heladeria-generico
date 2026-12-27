@@ -1,0 +1,37 @@
+# Cada push a main compila y publica en https://tu-heladeria.web.app
+# Si la compilación falla no se publica nada: queda la versión anterior.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botón "Run workflow" en GitHub, para publicar de nuevo sin cambios
+
+# Si llegan dos push seguidos, el segundo espera al primero.
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          check-latest: true
+          cache: npm
+      - run: npm ci
+      - run: npx ng build
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          # Lo crea "firebase init hosting:github" y queda guardado en GitHub, no en el código.
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TU_HELADERIA }}
+          projectId: tu-heladeria
+          channelId: live

@@ -48,3 +48,6 @@ Thumbs.db
 /pruebas/capturas/
 /test-results/
 /playwright-report/
+
+# Memoria de Firebase: cambia en cada publicación
+/.firebase/
