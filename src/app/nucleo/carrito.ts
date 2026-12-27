@@ -25,6 +25,12 @@ export class Carrito {
     () => Object.values(this.cantidades()).reduce((a, b) => a + b, 0) + this.potes().reduce((a, p) => a + p.cantidad, 0),
   );
 
+  /** Lo que ya escribió en el formulario. */
+  readonly datos = {
+    nombre: signal(''), telefono: signal(''), fecha: signal(''), hora: signal(''),
+    modalidad: signal<'retiro' | 'envio'>('retiro'), direccion: signal(''), notas: signal(''),
+  };
+
   /** Cada negocio tiene su propio carrito: al cambiar de negocio se vacía. */
   usar(negocioId: string): void {
     if (this.negocioId !== negocioId) {
@@ -81,5 +87,8 @@ export class Carrito {
   vaciar(): void {
     this.cantidades.set({});
     this.potes.set([]);
+    const d = this.datos;
+    for (const campo of [d.nombre, d.telefono, d.fecha, d.hora, d.direccion, d.notas]) campo.set('');
+    d.modalidad.set('retiro');
   }
 }

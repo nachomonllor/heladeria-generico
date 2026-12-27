@@ -47,12 +47,7 @@
                 </div>
               </div>
             }
-            @if (actual.gustos().length && actual.tamanos().length) {
-              <a class="boton boton--borde boton--chico pedir__armar" [routerLink]="actual.enlace('catalogo')">
-                {{ (potes().length ? '+ Armar otro helado' : '+ Armar un helado') | tr }}
-              </a>
-            }
-            @for (item of actual.productos(); track item.id) {
+            @for (item of elegidos(); track item.id) {
               <div class="renglon">
                 <div class="renglon__texto">
                   <strong>{{ item.nombre | tr }}</strong>
@@ -61,12 +56,18 @@
                   }
                 </div>
                 <div class="contador" role="group" [attr.aria-label]="'Cantidad de {x}' | tr: { x: item.nombre | tr }">
-                  <button type="button" class="contador__boton" (click)="carrito.sumar(item.id, -1)"
-                          [disabled]="!carrito.cantidad(item.id)" [attr.aria-label]="'Quitar uno' | tr">−</button>
+                  <button type="button" class="contador__boton" (click)="carrito.sumar(item.id, -1)" [attr.aria-label]="'Quitar uno' | tr">−</button>
                   <span class="contador__numero">{{ carrito.cantidad(item.id) }}</span>
                   <button type="button" class="contador__boton" (click)="carrito.sumar(item.id, 1)" [attr.aria-label]="'Agregar uno' | tr">+</button>
                 </div>
               </div>
+            }
+            <!-- Acá va solo lo que eligió. Para sumar otra cosa vuelve a donde están las fotos. -->
+            @if (renglones().length) {
+              <a class="boton boton--borde boton--chico pedir__sumar" [routerLink]="actual.enlace('catalogo')">{{ '+ Agregar algo más' | tr }}</a>
+            } @else if (actual.items().length) {
+              <p class="suave">{{ 'Todavía no elegiste nada.' | tr }}</p>
+              <a class="boton boton--primario pedir__sumar" [routerLink]="actual.enlace('catalogo')">{{ 'Ver helados' | tr }}</a>
             }
             @if (total() !== null && renglones().length) {
               <p class="pedir__total">{{ 'Total estimado:' | tr }} <strong>{{ total() | precio: n.moneda }}</strong></p>

@@ -132,8 +132,10 @@ test('si un gusto se termina mientras completa sus datos, avisa y no manda el pe
   expect(await aperturas(page)).toHaveLength(0);
   // Lo saca, y con otra cosa sale.
   await page.getByRole('button', { name: 'Quitar pote' }).click();
-  await page.getByRole('button', { name: 'Agregar uno' }).first().click();
-  await page.locator('button[type="submit"]').click();
+  await page.locator('.pedir__sumar').click();
+  await page.getByRole('button', { name: 'Agregar', exact: true }).first().click();
+  await page.locator('a.barra-pedido').click();
+  await page.locator('button[type="submit"]').click(); // sus datos siguen puestos
   await expect(page.locator('[data-prueba="confirmacion"]')).toBeVisible();
 });
 

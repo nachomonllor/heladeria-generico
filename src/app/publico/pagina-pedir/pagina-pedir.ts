@@ -32,14 +32,14 @@ export class PaginaPedir {
   private readonly repo = inject(Repositorio);
   private readonly registro = inject(Registro);
 
-  // Campos del formulario.
-  protected readonly nombre = signal('');
-  protected readonly telefono = signal('');
-  protected readonly fecha = signal('');
-  protected readonly hora = signal('');
-  protected readonly modalidad = signal<'retiro' | 'envio'>('retiro');
-  protected readonly direccion = signal('');
-  protected readonly notas = signal('');
+  // Campos del formulario. Viven en el carrito: si vuelve al menú a sumar algo, no los pierde.
+  protected readonly nombre = this.carrito.datos.nombre;
+  protected readonly telefono = this.carrito.datos.telefono;
+  protected readonly fecha = this.carrito.datos.fecha;
+  protected readonly hora = this.carrito.datos.hora;
+  protected readonly modalidad = this.carrito.datos.modalidad;
+  protected readonly direccion = this.carrito.datos.direccion;
+  protected readonly notas = this.carrito.datos.notas;
   protected readonly enviando = signal(false);
   protected readonly error = signal('');
   /** true después del primer intento: recién ahí se marcan los campos que faltan. */
@@ -74,6 +74,9 @@ export class PaginaPedir {
     return [...potes, ...productos];
   });
 
+  /** Productos que eligió: los que están en cero no se muestran. */
+  protected readonly elegidos = computed(() => this.actual.productos().filter((i) => this.carrito.cantidad(i.id) > 0));
+
   protected readonly total = computed(() => (this.actual.negocio()?.mostrar_precios ? totalDe(this.renglones()) : null));
 
   /** Lo que falta completar, en palabras simples. */
@@ -83,7 +86,7 @@ export class PaginaPedir {
     if (!c) return faltan;
     if (!this.renglones().length) faltan.push(this.actual.gustos().length ? tr('Armá un helado o elegí un postre.') : tr('Elegí al menos un producto.'));
     for (const p of this.potes()) if (p.problema) faltan.push(p.problema);
-    if (c.pide_fecha && !this.fecha()) faltan.push(tr('Elegí el día.'));
+    if (c.pide_fecha && this.fecha() < this.hoy) faltan.push(tr('Elegí el día.'));
     if (c.pide_entrega && this.modalidad() === 'envio' && this.direccion().trim().length < 4) faltan.push(tr('Escribí la dirección para el envío.'));
     if (this.nombre().trim().length < 2) faltan.push(tr('Escribí tu nombre.'));
     if (soloDigitos(this.telefono()).length < 6) faltan.push(tr('Escribí tu teléfono con el código de área.'));
@@ -96,7 +99,7 @@ export class PaginaPedir {
       const config = this.actual.config();
       if (this.fechaPuesta || !config) return;
       this.fechaPuesta = true;
-      if (config.pide_fecha && config.fecha_por_defecto === 'hoy') this.fecha.set(this.hoy);
+      if (config.pide_fecha && config.fecha_por_defecto === 'hoy' && !this.fecha()) this.fecha.set(this.hoy);
     });
   }
 

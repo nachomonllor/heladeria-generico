@@ -4,13 +4,13 @@ import { Traduccion } from './idioma';
 // pruebas/18-idiomas.prueba.ts avisa si falta alguno.
 export default {
   textos: {
+    '+ Agregar algo más': '+ Ajouter autre chose',
+    'Todavía no elegiste nada.': 'Vous n’avez encore rien choisi.',
     // ----- La página y el panel -----
     '(1 pedido)': '(1 commande)',
     '({n} pedidos)': '({n} commandes)',
     '+ Agregar horario': '+ Ajouter un horaire',
     '+ Agregar pregunta': '+ Ajouter une question',
-    '+ Armar otro helado': '+ Composer une autre glace',
-    '+ Armar un helado': '+ Composer une glace',
     '1 gusto': '1 parfum',
     'Aa: letra y contraste': 'Aa : taille du texte et contraste',
     'Abrir WhatsApp': 'Ouvrir WhatsApp',

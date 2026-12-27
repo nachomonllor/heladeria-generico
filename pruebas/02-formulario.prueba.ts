@@ -12,10 +12,13 @@ async function completar(page: Page, sim: Simulador, slug: string): Promise<stri
 
   if (config.elegir_items === 'varios') {
     // Dos unidades del primero y una del segundo.
-    const sumar = page.getByRole('button', { name: 'Agregar uno' });
-    await sumar.nth(0).click();
-    await sumar.nth(0).click();
-    await sumar.nth(1).click();
+    // Se eligen en el menú, y la barra trae de vuelta al formulario.
+    await page.locator('.pedir__sumar').click();
+    const tarjeta = (n: number) => page.locator('.item', { hasText: items[n].nombre }).first();
+    await tarjeta(0).getByRole('button', { name: 'Agregar', exact: true }).click();
+    await tarjeta(0).getByRole('button', { name: 'Agregar uno' }).click();
+    await tarjeta(1).getByRole('button', { name: 'Agregar', exact: true }).click();
+    await page.locator('a.barra-pedido').click();
     elegidos.push(items[0].nombre, items[1].nombre);
   } else if (config.elegir_items === 'uno') {
     await page.locator('label.opcion', { hasText: items[1].nombre }).click();
@@ -119,4 +122,33 @@ test('en el catálogo, "Agregar" suma al pedido y la barra lleva al formulario',
   await expect(page).toHaveURL(/\/heladeria-de-prueba\/pedir$/);
   const primero = sim.itemsDe('heladeria-de-prueba')[0];
   await expect(page.locator('.pedir__total')).toContainText((primero.precio * 2).toLocaleString('es-AR'));
+});
+
+test('el formulario muestra solo lo elegido, y lo escrito no se pierde al volver por algo más', async ({ page }) => {
+  const sim = await preparar(page);
+  const [uno, dos] = sim.itemsDe('heladeria-de-prueba');
+  await page.goto('/heladeria-de-prueba/pedir');
+  // Sin nada elegido no hay una lista en cero: invita a ir al menú.
+  await expect(page.getByText('Todavía no elegiste nada.')).toBeVisible();
+  await expect(page.locator('.renglon')).toHaveCount(0);
+  await page.locator('.pedir__sumar').click();
+  await page.locator('.item', { hasText: uno.nombre }).first().getByRole('button', { name: 'Agregar', exact: true }).click();
+  await page.locator('a.barra-pedido').click();
+  await expect(page.locator('.renglon')).toHaveCount(1);
+  await expect(page.locator('.renglon')).toContainText(uno.nombre);
+
+  await page.locator('#nombre').fill('Ana');
+  await page.locator('#notas').fill('Sin cebolla');
+  await page.getByRole('link', { name: 'Agregar algo más' }).click();
+  await page.locator('.item', { hasText: dos.nombre }).first().getByRole('button', { name: 'Agregar', exact: true }).click();
+  await page.locator('a.barra-pedido').click();
+  await expect(page.locator('.renglon')).toHaveCount(2);
+  await expect(page.locator('#nombre')).toHaveValue('Ana');
+  await expect(page.locator('#notas')).toHaveValue('Sin cebolla');
+  await page.locator('.pedir').screenshot({ path: 'pruebas/capturas/pedir-elegidos.png' });
+
+  // Al bajar a cero, el renglón se va.
+  await page.locator('.renglon').first().getByRole('button', { name: 'Quitar uno' }).click();
+  await expect(page.locator('.renglon')).toHaveCount(1);
+  await expect(page.locator('.renglon')).toContainText(dos.nombre);
 });
